@@ -1,3 +1,5 @@
+<img src="plugins/learn-once/.claude-plugin/icon.png" width="120" alt="Learn Once icon: an open book on a stack of cards">
+
 # Learn Once Skill
 
 Study skills for [Claude Code](https://claude.com/claude-code) that help you understand something, and then not forget it: short tutorials in **Obsidian** or **Anytype**, and **Anki** flashcards that link back to them. **Learn it once, review it a little, keep it.**
