@@ -9,7 +9,7 @@ collection is never touched. Set ANKI_ADDON if the add-on isn't found.
 import json, os, re, shutil, socket, subprocess, sys, tempfile, time, urllib.request
 from pathlib import Path
 
-SCRIPT = os.environ.get("ANKI_SCRIPT", os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "skills/flashcards/scripts/anki.py"))
+SCRIPT = os.environ.get("ANKI_SCRIPT", os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "plugins/learn-once/skills/flashcards/scripts/anki.py"))
 ADDON = [os.environ.get("ANKI_ADDON", ""), "~/snap/anki-desktop/common/addons21/2055492159",
          "~/.local/share/Anki2/addons21/2055492159", "~/Library/Application Support/Anki2/addons21/2055492159"]
 

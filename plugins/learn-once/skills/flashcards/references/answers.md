@@ -36,7 +36,8 @@ These are examples. Fit them to the case, and handle others in the same way.
 
 | Situation | Answer |
 |---|---|
-| `yt-dlp` or `ffmpeg` is missing | To read videos I need yt-dlp: `uv tool install yt-dlp`. Or paste the transcript here. |
+| A YouTube link, and `study-links` isn't installed | Open the video, click **...more** below it and then **Show transcript**. Copy all of it, with the times, and paste it here. |
+| An Instagram link, and `study-links` isn't installed | I can't open Instagram links. Send me screenshots of the post, or paste its caption. |
 | No captions | This video has no captions, so I can't read it. Do you have another source? |
 | Private, blocked or live video | I can't open this video. Paste the transcript, or send another one. |
 | A playlist | That's 24 videos. I'll put them on your list and start with the first, OK? |
@@ -48,7 +49,7 @@ These are examples. Fit them to the case, and handle others in the same way.
 | Another source for a lesson that exists | You already have this lesson. The video adds two things: ... Add them? |
 | File not found | I can't find that file. Where is it? |
 | Scan that can't be read, or a locked PDF | I can't read this PDF. Do you have another version? |
-| Instagram is blocked or refuses | Instagram is blocked on this computer. Send me screenshots and I'll use those. |
+| Instagram is blocked | Instagram is blocked on this computer. Send me screenshots and I'll use those. |
 | A post or link for later | Prepared: Postgres indexes, 5 points. You had 2 already. |
 | Nothing new in a source | You have all of this already, in "Transactions". |
 | A source is wrong | One point in that post is wrong: ... I noted the correct version. |

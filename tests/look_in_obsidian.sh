@@ -5,7 +5,7 @@
 #   tests/look_in_obsidian.sh PAGE.md ...      pictures: /tmp/obsidian-look/shots/
 set -euo pipefail
 VERSION=1.16.2 SHA=22c9fb2747ce7c960e030087cc3d6fc2a1e4402a09fdb82ec131485a348527bd
-S=/tmp/obsidian-look BRAIN=${BRAIN_SCRIPT:-$(cd "$(dirname "$0")/.." && pwd)/skills/second-brain/scripts/brain.py}
+S=/tmp/obsidian-look BRAIN=${BRAIN_SCRIPT:-$(cd "$(dirname "$0")/.." && pwd)/plugins/learn-once/skills/second-brain/scripts/brain.py}
 [ $# -gt 0 ] || { sed -n 2,5p "$0"; exit 1; }
 mkdir -p "$S/app" "$S/deb"
 if [ ! -x "$S/app/obsidian" ]; then

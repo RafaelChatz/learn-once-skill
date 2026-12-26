@@ -21,12 +21,18 @@ from pathlib import Path
 
 CASES = json.loads((Path(__file__).parent / "cases.json").read_text())
 FILES = Path(__file__).parent / "files"
-SKILLS = Path(__file__).resolve().parents[2] / "skills"
-INSTALLED = Path.home() / ".claude/skills"  # links to SKILLS on the computer where the skills are developed
+PLUGINS = Path(__file__).resolve().parents[2] / "plugins"
+SKILLS, LINKS = PLUGINS / "learn-once/skills", PLUGINS / "learn-once-links/skills"
+INSTALLED = Path.home() / ".claude/skills"  # links to both on the computer where the skills are developed
+
+
+ADDON = (INSTALLED / "study-links").exists()  # a link in INSTALLED, or removed to try the skills without the add-on
 
 
 def run(name, model):
     case = CASES[name]
+    if case.get("addon", ADDON) != ADDON:
+        return name, None, f"skipped: only {'with' if case['addon'] else 'without'} the add-on study-links in {INSTALLED}"
     base = Path(tempfile.mkdtemp(prefix=f"trial-{name}-"))
     work, vault, config = base / "work", base / "vault/Study", base / "conf/second-brain-skill"
     for folder in (work, vault, config, base / "data"):
@@ -43,8 +49,10 @@ def run(name, model):
         subprocess.run(["python3", str(SKILLS / "second-brain/scripts/brain.py"), "save", str(FILES / case["page"]), "--apply"], env=env, check=True, capture_output=True)
     for args in case.get("setup", []):
         subprocess.run(["python3", str(SKILLS / "flashcards/scripts/study.py"), *map(fill, args)], env=env, check=True, capture_output=True)
-    scripts = [folder / s / "scripts" / f"{n}.py" for folder in (SKILLS, INSTALLED) for s, n in (("flashcards", "anki"), ("flashcards", "study"), ("second-brain", "brain"), ("second-brain", "study"), ("flashcards", "instagram"), ("second-brain", "instagram"), ("flashcards", "language"), ("second-brain", "language"))]
-    allowed = [f"Read(/{SKILLS}/**)", f"Read(/{INSTALLED}/**)", f"Read(/{base}/**)", f"Write(/{work}/**)", f"Edit(/{work}/**)", *(f'Bash(python3 "{f}" *)' for f in scripts), *(f"Bash(python3 {f} *)" for f in scripts), "Bash(pdftotext *)", "Bash(pdfinfo *)"]
+    scripts = [folder / s / "scripts" / f"{n}.py" for folder in (SKILLS, INSTALLED) for s, n in (("flashcards", "anki"), ("flashcards", "study"), ("second-brain", "brain"), ("second-brain", "study"), ("flashcards", "media"), ("second-brain", "media"), ("flashcards", "language"), ("second-brain", "language"))]
+    if case.get("links"):  # these really ask the sites
+        scripts += [folder / "study-links/scripts" / f"{n}.py" for folder in (LINKS, INSTALLED) for n in ("youtube", "instagram")]
+    allowed = [f"Read(/{SKILLS}/**)", f"Read(/{LINKS}/**)", f"Read(/{INSTALLED}/**)", f"Read(/{base}/**)", f"Write(/{work}/**)", f"Edit(/{work}/**)", *(f'Bash(python3 "{f}" *)' for f in scripts), *(f"Bash(python3 {f} *)" for f in scripts), "Bash(pdftotext *)", "Bash(pdfinfo *)"]
     command = ["claude", "-p", fill(case["prompt"]), "--permission-mode", "manual", "--tools", ",".join(["Skill,Read,Write,Edit,Bash", *filter(None, [case.get("tools")])]),
                "--allowedTools", *allowed, *filter(None, [case.get("tools")]), "--no-session-persistence", "--max-budget-usd", "1.5",
                "--output-format", "stream-json", "--verbose"]
@@ -61,6 +69,8 @@ def run(name, model):
 
 
 def report(name, base, out):
+    if not base:
+        return print(f"\n##### {name}: {out}")
     case, steps, skills, answer, end = CASES[name], [], [], "", {}
     for line in out.splitlines():
         try:
@@ -72,7 +82,7 @@ def report(name, base, out):
                 if c["type"] == "tool_use":
                     x = c["input"]
                     steps.append(f"{c['name']} " + str(x.get("skill") or x.get("file_path") or x.get("command", ""))
-                                 .replace(str(SKILLS) + "/", "").replace(str(INSTALLED) + "/", "").replace(str(base), "~").replace("\n", "; ")[:600])
+                                 .replace(str(SKILLS) + "/", "").replace(str(LINKS) + "/", "").replace(str(INSTALLED) + "/", "").replace(str(base), "~").replace("\n", "; ")[:600])
                     if c["name"] == "Skill":
                         skills.append(x.get("skill"))
                 elif c["type"] == "text":
@@ -102,6 +112,8 @@ def report(name, base, out):
         bad.append("the link wasn't saved")
     if "source_moved_from" in case and any(s[2] == case["source_moved_from"] for s in sources):
         bad.append("the place to continue wasn't moved")
+    if "cards_have" in case and not any(case["cards_have"] in f.read_text() for f in (base / "work").rglob("*.json")):
+        bad.append(f"no card has '{case['cards_have']}'")
     if len(answer.split()) > case.get("answer_max_words", 10**6):
         bad.append(f"answer has {len(answer.split())} words")
     if "choice" in case and tuple(case["choice"]) not in choices:

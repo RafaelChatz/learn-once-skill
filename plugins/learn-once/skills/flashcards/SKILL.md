@@ -1,7 +1,7 @@
 ---
 name: flashcards
 description: Write effective Anki flashcards, add them to Anki, and review or repair existing ones, for languages (especially Spanish), programming, science, medicine, history and other subjects. Use for every request for flashcards, Anki cards, a deck or spaced repetition, even one that looks easy to answer directly, because the skill knows the user's choices and checks the cards. Use whenever the user wants to remember or be quizzed later on something (an article, PDF, book, YouTube video, Instagram post, notes, code, a fixed bug, vocabulary), even if they never say "flashcard". Also use when cards keep being forgotten, when reviews pile up, to see progress, to change Anki settings, to check earlier cards against their source, to go on ("next lesson", "continue the book"), or to save things to learn later ("add this to my list"). Use as well when they want to learn a topic or ask for a tutorial, because with the second-brain skill they get both. Not for throwaway quizzes in the chat or for building flashcard software.
-compatibility: Needs Python 3 and the Anki desktop app with the AnkiConnect add-on, on the same computer. Optional - yt-dlp and ffmpeg for YouTube videos, poppler-utils for PDFs, yt-dlp, instaloader and whisper-ctranslate2 for Instagram.
+compatibility: Needs Python 3 and the Anki desktop app with the AnkiConnect add-on, on the same computer. Optional - poppler-utils for PDFs, whisper-ctranslate2 and ffmpeg for saved videos.
 ---
 
 # Flashcards
@@ -50,7 +50,7 @@ Always read the subject guide; the others when their case comes up.
 | `references/videos.md` | The source is a YouTube video, talk or course |
 | `references/material.md` | The source is longer than one lesson (a book, a long video, a playlist), "continue the book", or several sources for one lesson |
 | `references/gathering.md` | The user sends a link or a file for later, wants lessons prepared, starts a prepared lesson, or a source covers something they already have |
-| `references/instagram.md` | An Instagram post or account |
+| `references/links.md` | A YouTube or Instagram link, a transcript, screenshots, a saved video |
 | `references/checking.md` | Checking or improving what was made, against its source or from the user's feedback |
 | `references/explaining.md` | Something isn't clear to them, or `status` says to ask about a way of explaining |
 | `references/tidying.md` | An idea belongs to more than one lesson, something fits better elsewhere, or it is time to tidy up |
@@ -64,7 +64,7 @@ Always read the subject guide; the others when their case comes up.
 
 ## Making cards
 
-1. **Get the material.** Read the file, link, video, code or conversation, all sources before drafting. A prepared lesson: `study.py lesson ID` shows its points. If the user only names a topic, use what you know and look up anything you are unsure of. Work out their level and goal from context; ask only if it would change the cards.
+1. **Get the material.** Read the file, link, video, code or conversation, all sources before drafting. YouTube, Instagram: `references/links.md` first. A prepared lesson: `study.py lesson ID` shows its points. If the user only names a topic, use what you know and look up anything you are unsure of. Work out their level and goal from context; ask only if it would change the cards.
 2. **Make sure it is understood.** What isn't understood rarely lasts. If the user seems lost, explain first.
 3. **Choose what deserves a card.** A useful test: is remembering this worth ten minutes of the user's life? Keep what they will need without looking it up, what explains many other things, and what surprised them or cost them time. Drop what they know and what a quick search answers. An article usually gives 5-10 cards, a fixed bug 1-3. Follow the user if they ask for a set number or full exam coverage.
 4. **See what exists**: `decks` for the names in use, `find` for cards on the same topic, and `study.py where 'IDEA' 'IDEA'` for the main ideas. If another lesson explains one, read `references/tidying.md`: link instead of repeating it.

@@ -1,10 +1,17 @@
 # Working on this project
 
-One plugin with two skills, `skills/flashcards` and `skills/second-brain`. They work alone and together: with both, a request to learn a topic gives a tutorial and cards. The steps for that are only in `skills/second-brain/SKILL.md` ("Tutorial and cards together"); `flashcards` points there.
+Two plugins in one repository:
+
+- `plugins/learn-once`: the skills `flashcards` and `second-brain`. This folder is what Anthropic's directory checks, and what people get when they install it, so everything it needs is inside.
+- `plugins/learn-once-links`: an optional add-on with the skill `study-links`, only on GitHub. It fetches YouTube and Instagram links.
+
+**Nothing in `plugins/learn-once` may fetch from YouTube or Instagram.** Both sites forbid it without permission, and the directory's [policy](https://support.claude.com/en/articles/13145358-anthropic-software-directory-policy) (3.F) wants software to connect only to what its developer owns or controls. `references/links.md` says what to do with such a link: load `study-links` if it is there, otherwise ask for the text. A test checks this. The add-on has no `dependencies` entry on purpose: someone who has the main plugin from the directory would get it a second time.
+
+In `learn-once`, paths below are from `plugins/learn-once/`. The two skills work alone and together: with both, a request to learn a topic gives a tutorial and cards. The steps for that are only in `skills/second-brain/SKILL.md` ("Tutorial and cards together"); `flashcards` points there.
 
 ## Shared files
 
-Each skill must work alone, and plugins may not contain symbolic links, so the files both need exist twice. **Change them in `skills/flashcards`, then run `python3 tools/share.py`**, which has the list. A test checks that they are the same.
+Each skill must work alone, and plugins may not contain symbolic links, so the files both need exist twice. **Change them in `plugins/learn-once/skills/flashcards`, then run `python3 tools/share.py`**, which has the list. A test checks that they are the same.
 
 `study.py` keeps everything in one SQLite database (`references/database.md`; a test compares the guide with the real tables). A new version of it gets a step in `STEPS`, never a change to an old one. A new feature that could annoy someone gets a switch in `FEATURES`.
 
@@ -30,19 +37,19 @@ Run them from this folder, at the same time to save time. They use throwaway dat
 | `python3 tests/test_study.py` | Always. Also checks the shared files and the database guide |
 | `uv run --no-project --with anki python tests/test_anki.py` | `anki.py` changed |
 | `python3 tests/test_brain.py` | `brain.py` changed |
-| `python3 tests/test_youtube.py`, `test_instagram.py`, `test_language.py` | Those scripts changed. `live` after the first and the last asks the real sites |
+| `python3 tests/test_media.py`, `test_language.py`, and for the add-on `test_youtube.py`, `test_instagram.py` | Those scripts changed. `live` after `test_language.py` or `test_youtube.py` asks the real sites |
 | `uv run --no-project --with aqt==26.11 --with pyqt6 --with pyqt6-webengine python tests/test_real_anki.py` | Against the real Anki, in a throwaway profile (use the installed version) |
 | `uv run --no-project --with grpcio-tools python tests/test_real_anytype.py` | Against the real Anytype engine; Anytype must be installed. After an update, set `VERSION` in `anytype_engine.py` |
 | `tests/look_in_obsidian.sh FILE`, `python3 tests/look_in_anytype.py FILE` | How a page looks in the app, for example `tests/drafts/isolation-levels.md` |
-| `claude plugin validate --strict .` | The plugin files or a skill's header changed |
+| `claude plugin validate --strict FOLDER`, for `.` and each folder in `plugins/` | The plugin files or a skill's header changed |
 
 `tests/trials/` holds example requests. `python3 tests/trials/try.py` lists them, and `try.py NAME` tries one in a fresh Claude session. Each uses up the user's limit, so run only the few that a change affects. Set `CLAUDE_CONFIG_DIR` in anything that runs `switch offers`, or it changes the real `~/.claude/CLAUDE.md`. `tests/samples/` has source texts with notes on what good cards look like, and `tests/drafts/` what was made from them.
 
 ## With every change
 
-1. Update the READMEs in the same commit when the change affects them. The main one has what both skills share; the ones in the skills only what is special to that skill. Nothing twice.
+1. Update the READMEs in the same commit when the change affects them. The one at the top says what the plugins are and how to install them, the one of each plugin how to use it, the ones in the skills only what is special to that skill. Nothing twice.
 2. Read `SKILL.md` and the changed guide once more for contradictions between files.
-3. A release needs a higher `version` in `.claude-plugin/plugin.json` and a line in `CHANGELOG.md`, or users keep the old copy.
+3. A release needs a higher `version` in the `.claude-plugin/plugin.json` of the plugin that changed, and a line in `CHANGELOG.md`, or users keep the old copy.
 
 ## What was learned about Obsidian (1.16.2)
 
@@ -61,5 +68,5 @@ Run them from this folder, at the same time to save time. They use throwaway dat
 - A page link with a `spaceId` works but isn't counted as a link, so there is no backlink. Page links go without it, links for Anki with it. Backlinks appear up to 10 seconds later.
 - Web addresses in a text property can't be clicked, so sources are a section on the page.
 - The permission window starts at "Read only".
-- The makers are replacing Anytype by "Anytwo". Look at its news (link in `next-steps.md`) before bigger work on Anytype, and correct `references/anytype.md` if it has changed.
+- The makers are replacing Anytype by "Anytwo". Look at [its news](https://community.anytype.io/t/anytwo-and-the-future-of-anytype/31235) before bigger work on Anytype, and correct `references/anytype.md` if it has changed.
 - A connection request stays open for 3 minutes, a code for 5. At most 10 requests per run of the app, and Deny blocks the caller until a restart.

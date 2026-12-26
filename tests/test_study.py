@@ -5,8 +5,9 @@ Run: python3 tests/test_study.py
 import os, re, shutil, sqlite3, subprocess, sys, tempfile, unittest
 from pathlib import Path
 
-SKILLS = Path(__file__).resolve().parents[1] / "skills"
-sys.path.insert(0, str(SKILLS.parent / "tools"))
+ROOT = Path(__file__).resolve().parents[1]
+SKILLS = ROOT / "plugins/learn-once/skills"
+sys.path.insert(0, str(ROOT / "tools"))
 from share import SHARED
 
 
@@ -569,6 +570,18 @@ class Study(unittest.TestCase):
     def test_both_skills_have_the_same_shared_files(self):
         for name in SHARED:
             self.assertEqual((SKILLS / "flashcards" / name).read_bytes(), (SKILLS / "second-brain" / name).read_bytes(), name)
+
+    def test_main_plugin_leaves_youtube_and_instagram_alone(self):
+        """Fetching from them belongs in the add-on, plugins/learn-once-links."""
+        for file in SKILLS.glob("*/scripts/*"):
+            if file.is_file():
+                text = file.read_text()
+                for word in ("yt-dlp", "yt_dlp", "instaloader", "cdninstagram", "timedtext"):
+                    self.assertNotIn(word, text, file)
+                self.assertFalse("urlopen" in text and ("youtube" in text or "instagram" in text), file)
+        for file in SKILLS.glob("*/references/*.md"):
+            for word in ("youtube.py", "instagram.py"):
+                self.assertNotIn(word, file.read_text(), file)
 
 
 if __name__ == "__main__":

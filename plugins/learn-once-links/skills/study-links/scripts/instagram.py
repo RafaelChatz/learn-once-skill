@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """Read Instagram posts without logging in: caption, pictures, video. List the newest posts of a public account.
 
-`post` needs yt-dlp, `account` needs instaloader, `speech` needs whisper-ctranslate2 or whisper, `frame` needs ffmpeg.
-`speech` and `frame` work on any video or sound file. Installs and downloads no programs itself, and never uses the user's account.
+`post` needs yt-dlp, `account` needs instaloader. Installs and downloads no programs itself, and never uses the user's account.
 """
 import argparse, datetime, ipaddress, json, os, re, shutil, socket, subprocess, sys, tempfile, urllib.request
 from pathlib import Path
@@ -10,7 +9,7 @@ from urllib.parse import urlparse
 
 sys.dont_write_bytecode = True  # keeps the skill's folder clean
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from youtube import Problem, clock, seconds
+from youtube import Problem, clock
 
 HOST = "www.instagram.com"
 OTHER_WAY = "Without it: the user can paste the caption and send screenshots, or save the video and give the file."
@@ -118,7 +117,7 @@ def show_post(url, folder, video):
         yt_dlp("-f", "b/bv*+ba/bv*", "--no-overwrites", "-o", str(folder / f"{code}-%(playlist_index|1)s.%(ext)s"), "--", address)
         out += ["", "Videos:", *(str(f) for f in sorted(folder.glob(f"{code}-*")) if f.suffix not in (".jpg", ".md"))]
     elif films:
-        out += ["", f"Video: part {', '.join(films)}. What is said and shown isn't in the caption: add --video, then use `speech` and `frame`."]
+        out += ["", f"Video: part {', '.join(films)}. What is said and shown isn't in the caption: add --video, then use `speech` and `frame` of media.py."]
     return "\n".join(out)
 
 
@@ -154,77 +153,22 @@ def show_account(url, count):
     return "\n".join(out)
 
 
-def existing(file):
-    path = Path(file).expanduser()
-    if not path.is_file():
-        raise Problem(f"No such file: {file}")
-    return path.absolute()
-
-
-def show_speech(file, lang, model):
-    path = existing(file)
-    with tempfile.TemporaryDirectory() as folder:
-        words = [str(path), "--model", model, "--output_format", "json", "--output_dir", folder, *(["--language", lang] if lang else [])]
-        for device in ([], ["--device", "cpu"]):  # a graphics card without its libraries makes the first try fail
-            done = run(["whisper-ctranslate2", "whisper"], "uv tool install whisper-ctranslate2", words + device, 290,
-                       "Without it: `frame` shows what is on the screen, and the user can say what was explained.")
-            if files := list(Path(folder).glob("*.json")):  # whisper-ctranslate2 ends with 0 even when it failed
-                break
-        if not files:
-            raise Problem(f"The speech couldn't be read: {(done.stderr.strip().splitlines() or ['no reason given'])[-1][:300]}")
-        data = json.loads(files[0].read_text(encoding="utf-8"))
-    lines = [(s["start"], " ".join(s["text"].split())) for s in data.get("segments") or [] if s["text"].strip()]
-    if not lines:
-        raise Problem("Nobody speaks in this video. Look at it with `frame`.")
-    return "\n".join([f"# What is said in {path.name}", "", f"Language: {data.get('language', 'unknown')}. Written down by a program, so names, terms and numbers can be wrong.", "",
-                      *(f"[{clock(at)}] {text}" for at, text in lines)])
-
-
-def save_frames(file, times, folder):
-    path, folder, out = existing(file), new_folder(folder), []
-    for at in map(seconds, times):
-        target = folder / f"{path.stem}-{at // 60}m{at % 60:02}s.png"
-        done = run(["ffmpeg"], "sudo apt install ffmpeg   (Ubuntu)", ["-v", "error", "-nostdin", "-y", "-ss", str(at), "-i", str(path), "-frames:v", "1", str(target)], 90)
-        if done.returncode or not target.is_file():
-            raise Problem(f"No picture at {clock(at)}: {(done.stderr.strip().splitlines() or ['is the video that long?'])[-1][:200]}")
-        out.append(f"{clock(at)}  {target}")
-    return "\n".join(out)
-
-
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     commands = parser.add_subparsers(dest="command", required=True)
     p = commands.add_parser("post", help="caption and pictures of a post or reel")
     p.add_argument("url")
-    p.add_argument("--video", action="store_true", help="save the video too, for `speech` and `frame`")
+    p.add_argument("--video", action="store_true", help="save the video too, for media.py")
     p.add_argument("-d", "--dir", help="folder for the files; default: a new temporary one")
     p = commands.add_parser("account", help="the newest posts of a public account")
     p.add_argument("url")
     p.add_argument("--count", type=int, default=12, choices=range(1, 51), metavar="1-50", help="default: 12")
-    p = commands.add_parser("speech", help="write down what is said in a saved video or sound file")
-    p.add_argument("file")
-    p.add_argument("--lang", help="such as en or el; default: found out by itself")
-    p.add_argument("--model", default="small", help="tiny, base, small, medium: bigger is slower and better (default: small)")
-    p.add_argument("-o", "--output", help="write to this file instead of the screen")
-    p = commands.add_parser("frame", help="save the picture at one or more moments of a saved video")
-    p.add_argument("file")
-    p.add_argument("times", nargs="+", metavar="TIME")
-    p.add_argument("-d", "--dir", help="folder for the pictures")
     a = parser.parse_args()
     try:
         if a.command == "post":
             print(show_post(a.url, a.dir, a.video))
-        elif a.command == "account":
-            print(show_account(a.url, a.count))
-        elif a.command == "frame":
-            print(save_frames(a.file, a.times, a.dir))
         else:
-            text = show_speech(a.file, a.lang, a.model)
-            if a.output:
-                Path(a.output).expanduser().write_text(text + "\n", encoding="utf-8")
-                print(f"Wrote {len(text.split())} words to {a.output}")
-            else:
-                print(text)
+            print(show_account(a.url, a.count))
     except (Problem, OSError, ValueError, KeyError) as e:
         print(e, file=sys.stderr)
         return 1

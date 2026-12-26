@@ -1,14 +1,19 @@
 {
   "name": "learn-once",
-  "description": "Two study skills for Claude Code: flashcards and second-brain.",
+  "description": "Study skills for Claude Code: flashcards and second-brain, and an optional add-on for YouTube and Instagram links.",
   "owner": {
     "name": "RafaelChatz"
   },
   "plugins": [
     {
       "name": "learn-once",
-      "source": "./",
+      "source": "./plugins/learn-once",
       "description": "Study with Claude: short tutorials in Obsidian or Anytype to understand a topic, and Anki flashcards to remember it. From articles, books, videos, notes or code."
+    },
+    {
+      "name": "learn-once-links",
+      "source": "./plugins/learn-once-links",
+      "description": "Optional add-on for Learn Once: gets the text of YouTube videos and Instagram posts from their links, so that you don't have to paste it. Needs the learn-once plugin."
     }
   ]
 }

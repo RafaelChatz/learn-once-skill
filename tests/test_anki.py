@@ -10,7 +10,7 @@ from pathlib import Path
 from anki.collection import Collection
 from anki.import_export_pb2 import ImportCsvRequest
 
-SCRIPT = os.environ.get("ANKI_SCRIPT", os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "skills/flashcards/scripts/anki.py"))
+SCRIPT = os.environ.get("ANKI_SCRIPT", os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "plugins/learn-once/skills/flashcards/scripts/anki.py"))
 
 
 class FakeAnkiConnect:

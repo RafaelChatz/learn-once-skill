@@ -10,7 +10,7 @@ from pathlib import Path
 
 S = Path("/tmp/anytype-look")
 APP = "/opt/Anytype/anytype"
-BRAIN = os.environ.get("BRAIN_SCRIPT", str(Path(__file__).resolve().parents[1] / "skills/second-brain/scripts/brain.py"))
+BRAIN = os.environ.get("BRAIN_SCRIPT", str(Path(__file__).resolve().parents[1] / "plugins/learn-once/skills/second-brain/scripts/brain.py"))
 
 
 def outside(pages):

@@ -6,7 +6,7 @@ The real sites: python3 tests/test_language.py live
 import json, os, subprocess, sys, tempfile, unittest
 from pathlib import Path
 
-SCRIPT = os.environ.get("LANGUAGE_SCRIPT", os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "skills/flashcards/scripts/language.py"))
+SCRIPT = os.environ.get("LANGUAGE_SCRIPT", os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "plugins/learn-once/skills/flashcards/scripts/language.py"))
 LIVE = "live" in sys.argv[1:]
 START = """import io, json, os, runpy, sys, urllib.error, urllib.request
 answers = json.loads(os.environ["ANSWERS"])

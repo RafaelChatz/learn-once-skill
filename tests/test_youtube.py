@@ -1,4 +1,4 @@
-"""Tests for the skill's YouTube script, with a fake yt-dlp and ffmpeg. No network, a few seconds.
+"""Tests for the add-on's YouTube script, with a fake yt-dlp and ffmpeg. No network, a few seconds.
 
 Run: python3 tests/test_youtube.py
 Real videos: python3 tests/test_youtube.py live   (needs yt-dlp, and ffmpeg for the picture)
@@ -6,7 +6,7 @@ Real videos: python3 tests/test_youtube.py live   (needs yt-dlp, and ffmpeg for 
 import json, os, subprocess, sys, tempfile, unittest
 from pathlib import Path
 
-SCRIPT = os.environ.get("YOUTUBE_SCRIPT", os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "skills/flashcards/scripts/youtube.py"))
+SCRIPT = os.environ.get("YOUTUBE_SCRIPT", os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "plugins/learn-once-links/skills/study-links/scripts/youtube.py"))
 ID = "abcdefghij_"
 URL = f"https://www.youtube.com/watch?v={ID}"
 

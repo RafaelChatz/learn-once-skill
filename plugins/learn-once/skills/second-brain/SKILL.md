@@ -1,7 +1,7 @@
 ---
 name: second-brain
 description: Write and keep study tutorials in the user's second brain, in Obsidian or Anytype. Short, checked explanations, sorted like their Anki decks. Use whenever the user wants to learn a topic, wants a tutorial, explanation or notes to keep, wants an article, PDF, book, YouTube video, Instagram post, code or conversation turned into notes, or mentions Obsidian, Anytype, a vault or a second brain for learning, even if they only say "write this down so I can study it". Also use to update, link or find such pages, to connect either app, to re-explain what they don't get or forget, to note what made something click, to check a page against its source, to go on ("next lesson", "continue the book"), or to save things to learn later ("add this to my list"). Use it as well when the user asks for flashcards on a topic, lesson, chapter or video, because with the flashcards skill installed they get a tutorial and cards together. Not for repairing cards, word lists, Anki settings, or software project documentation.
-compatibility: Needs Python 3 and either an Obsidian vault or the Anytype desktop app, on the same computer. Optional - yt-dlp and ffmpeg for YouTube videos, poppler-utils for PDFs, yt-dlp, instaloader and whisper-ctranslate2 for Instagram.
+compatibility: Needs Python 3 and either an Obsidian vault or the Anytype desktop app, on the same computer. Optional - poppler-utils for PDFs, whisper-ctranslate2 and ffmpeg for saved videos.
 ---
 
 # Second brain
@@ -87,7 +87,7 @@ If an app isn't ready, write and show both parts anyway, and save what can be sa
 | `references/sources.md` | The source is a video, a PDF or a book |
 | `references/material.md` | The source is longer than one lesson (a book, a long video, a playlist), "continue the book", or several sources for one lesson |
 | `references/gathering.md` | The user sends a link or a file for later, wants lessons prepared, starts a prepared lesson, or a source covers something they already have |
-| `references/instagram.md` | An Instagram post or account |
+| `references/links.md` | A YouTube or Instagram link, a pasted transcript, screenshots of a post, a saved video |
 | `references/language-course.md` | The user learns a language: a plan, a grammar page, finding books and checking words |
 | `references/checking.md` | Checking or improving what was made, against its source or from the user's feedback |
 | `references/explaining.md` | Something isn't clear to them, or `status` says to ask about a way of explaining |
@@ -113,7 +113,7 @@ Moving from one to the other isn't automatic: `show` each page, remove the `id` 
 
 1. **Know where pages go.** Run `brain.py status`. If no place is chosen, see "Choosing the app".
 2. **Look for an existing page** with `list 'SQL'` and `find 'isolation'`. Improve that page rather than adding a second one on the same topic. Then `study.py where 'IDEA' 'IDEA'` with the main ideas: if another lesson explains one, read `references/tidying.md` and link instead of repeating it.
-3. **Get the material**, all sources of the lesson before you write (a prepared lesson: `study.py lesson ID` shows its points), and work out the user's level and goal from context. If they only name a topic, use what you know and check it against good sources.
+3. **Get the material**, all sources of the lesson before you write (a prepared lesson: `study.py lesson ID` shows its points; YouTube or Instagram: read `references/links.md` first), and work out the user's level and goal from context. If they only name a topic, use what you know and check it against good sources.
 4. **Read `references/writing.md` and the guide for the app in full**, unless you already did in this conversation. Then **write** the page to a file in a temporary directory. Check each fact that isn't common knowledge.
 5. **Run `save FILE`** for a preview, fix what it reports, and run it again until no errors are left. Warnings are prompts to look again.
 6. **Draft the cards** now, unless `study.py status` said only a tutorial or the `flashcards` skill isn't installed. Don't only offer them.

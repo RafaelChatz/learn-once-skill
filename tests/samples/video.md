@@ -1,6 +1,6 @@
 # Sample: a YouTube video
 
-Source: https://youtu.be/KbkLQM5LARs (JaneExplainsIT, "Transaction Isolation Levels and Anomalies in PostgreSQL", 9:36, automatic captions). The transcript isn't stored here; get it with `youtube.py transcript`.
+Source: https://youtu.be/KbkLQM5LARs (JaneExplainsIT, "Transaction Isolation Levels and Anomalies in PostgreSQL", 9:36, automatic captions). The transcript isn't stored here; get it with `youtube.py transcript` of the add-on.
 
 ## What good cards look like
 

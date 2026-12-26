@@ -1,0 +1,21 @@
+{
+  "name": "learn-once-links",
+  "version": "0.1.0",
+  "description": "Optional add-on for Learn Once: gets the text of YouTube videos and Instagram posts from their links, so that you don't have to paste it. Needs the learn-once plugin.",
+  "author": {
+    "name": "RafaelChatz"
+  },
+  "homepage": "https://github.com/RafaelChatz/learn-once-skill",
+  "repository": "https://github.com/RafaelChatz/learn-once-skill",
+  "license": "MIT",
+  "keywords": [
+    "study",
+    "learning",
+    "youtube",
+    "transcript",
+    "instagram",
+    "flashcards",
+    "anki",
+    "skills"
+  ]
+}

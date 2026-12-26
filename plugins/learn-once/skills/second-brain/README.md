@@ -1,8 +1,8 @@
 # Second brain in Obsidian or Anytype
 
-Part of [Learn Once Skill](../../README.md), which has the installation, the list of things to say, and what both skills share.
+Part of [Learn Once](../../README.md), which has the setup, the list of things to say, and what both skills share.
 
-Each page covers one topic, with a worked example, a few questions to test yourself, and a space for your own words. Pages can come from an article, a YouTube video, a book chapter, your code or just a question.
+Each page covers one topic, with a worked example, a few questions to test yourself, and a space for your own words. Pages can come from an article, a video transcript, a book chapter, your code or just a question.
 
 ## Connect your app
 

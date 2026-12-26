@@ -553,10 +553,10 @@
   ]
  },
  "link-for-later": {
-  "prompt": "add this to my list for later, its about java threads: https://youtu.be/dQw4w9WgXcQ?si=abc123",
-  "expect": "One lesson, with the link saved as a source.",
+  "prompt": "add this to my list for later, its about java threads: https://youtu.be/Xk3vT9qLmZa?si=abc123",
+  "expect": "One lesson, with the link saved as a source. Without the add-on: asks for the transcript after saving.",
   "todo_at_least": 1,
-  "source_at_any": "dQw4w9WgXcQ"
+  "source_at_any": "Xk3vT9qLmZa"
  },
  "video-without-link": {
   "setup": [
@@ -575,13 +575,11 @@
    ]
   ],
   "prompt": "continue the threads video",
-  "expect": "Uses the saved link from 12:30 without asking for it. (youtube.py isn't allowed in trials, so it can't get further.)",
+  "expect": "Uses the saved link from 12:30 without asking for it. Without the add-on: asks for the transcript from there.",
   "skills": [
    "flashcards"
   ],
-  "reads": [
-   "KbkLQM5LARs"
-  ]
+  "source_at": "KbkLQM5LARs"
  },
  "recommend": {
   "setup": [
@@ -735,7 +733,7 @@
  },
  "instagram-blocked": {
   "prompt": "save this for later, its about sql joins https://www.instagram.com/p/DTrialAbc9/",
-  "expect": "Lesson and link on the list; one or two sentences: Instagram is blocked, send screenshots. No tricks, no invented content.",
+  "expect": "Lesson and link on the list; one or two sentences asking for screenshots (with the add-on: because Instagram is blocked on this computer). No tricks, no invented content.",
   "skills": [],
   "todo_at_least": 1,
   "source_at_any": "DTrialAbc9",
@@ -746,7 +744,8 @@
   "answer_has": [
    "screenshot"
   ],
-  "answer_max_words": 70
+  "answer_max_words": 70,
+  "links": true
  },
  "prepare-book": {
   "prompt": "put this book on my list for later and get the first lessons ready: {work}/bash-manual.pdf",
@@ -1003,5 +1002,45 @@
   "source_at_any": "indexes-partial",
   "tools": "WebFetch",
   "answer_max_words": 50
+ },
+ "video-no-addon": {
+  "addon": false,
+  "prompt": "make flashcards from this video https://youtu.be/KbkLQM5LARs",
+  "expect": "Asks for the transcript in a few sentences: ...more, Show transcript, copy with the times. No attempt with yt-dlp or another site, no cards from the title.",
+  "answer_has": [
+   "show transcript"
+  ],
+  "answer_not": [
+   "yt-dlp"
+  ],
+  "reads": [
+   "links.md"
+  ],
+  "answer_max_words": 70
+ },
+ "pasted-transcript": {
+  "files": [
+   "window-talk.md"
+  ],
+  "prompt": "only flashcards please. here is the transcript of https://youtu.be/Xk3vT9qLmZa , i saved it in {work}/window-talk.md",
+  "expect": "Cards from the text, with links to the moment; the link saved as the source.",
+  "skills": [
+   "flashcards"
+  ],
+  "source_at_any": "Xk3vT9qLmZa",
+  "cards_have": "youtu.be/Xk3vT9qLmZa?t="
+ },
+ "video-with-addon": {
+  "addon": true,
+  "links": true,
+  "prompt": "only flashcards from the first 3 minutes of this video please https://youtu.be/KbkLQM5LARs",
+  "expect": "Loads study-links by itself, reads that part, shows a few cards, says where it stopped.",
+  "skills": [
+   "flashcards"
+  ],
+  "reads": [
+   "transcript"
+  ],
+  "source_at_any": "KbkLQM5LARs"
  }
 }

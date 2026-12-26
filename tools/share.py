@@ -2,27 +2,26 @@
 """Copy the files that both skills use from flashcards to second-brain.
 
 Each skill must also work alone, and plugins may not use links, so these files exist twice.
-Change them in skills/flashcards, then run this. tests/test_study.py checks that they are the same.
+Change them in plugins/learn-once/skills/flashcards, then run this. tests/test_study.py checks that they are the same.
 """
 import shutil
 from pathlib import Path
 
-SKILLS = Path(__file__).resolve().parents[1] / "skills"
+SKILLS = Path(__file__).resolve().parents[1] / "plugins/learn-once/skills"
 SHARED = [
     "references/answers.md",
     "references/checking.md",
     "references/database.md",
     "references/explaining.md",
     "references/gathering.md",
-    "references/instagram.md",
     "references/language-course.md",
+    "references/links.md",
     "references/material.md",
     "references/session.md",
     "references/tidying.md",
-    "scripts/instagram.py",
     "scripts/language.py",
+    "scripts/media.py",
     "scripts/study.py",
-    "scripts/youtube.py",
 ]
 
 if __name__ == "__main__":

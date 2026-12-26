@@ -16,7 +16,7 @@ Learning is still one lesson at a time, when the user wants it. Gathering writes
 ## Step by step
 
 1. **Known already?** `known 'LINK' 'LINK'`. If a source was used before, say so and go on only with what is left of it.
-2. **Read it**: Instagram with `instagram.md`, videos with `youtube.py transcript`, a book part with `pdftotext`, an article from its page. Look at pictures and screens too. Can't be read? Put it on the list with its link, say in one line what is missing, and don't guess what it says.
+2. **Read it**: videos and posts as `links.md` says, a book part with `pdftotext`, an article from its page. Look at pictures and screens too. Can't be read, or the user has to paste it first? Put it on the list with its link, say in one line what is missing, and don't guess what it says.
 3. **Save it**: `source 'NAME' 'SUBJECT' --at 'LINK'`, then `keep 'NAME' FILE [PICTURES] --part '...'`. "Exactly the same as material 3" means a repost: record the source with `same` for the points of that material, and stop.
 4. **Write down its points** in a file, one per line: `what it says @@ where`. In your own words, one statement each, understandable alone, with the names someone would search for ("CDN (content delivery network)"), in one language for the whole subject, whatever the source speaks. Take what is worth learning: 3-10 for a post or a short video, 5-15 for a lesson of a book. Leave out greetings, adverts and opinions without a reason.
 5. **Compare**: `compare FILE` shows for each point what looks alike and which lesson it may belong to. It only compares words, so read the points of those lessons with `lesson ID`, and judge by meaning.

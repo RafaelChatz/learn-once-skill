@@ -1,4 +1,4 @@
-"""Tests for the skill's Instagram script, with fake programs and a fake network. A few seconds, nothing leaves the computer.
+"""Tests for the add-on's Instagram script, with fake programs and a fake network. A few seconds, nothing leaves the computer.
 
 Run: python3 tests/test_instagram.py
 The shape of the data comes from the real code of yt-dlp 2026.12.12 and Instaloader 4.16.1. Real links weren't tried: Instagram is blocked on this computer.
@@ -6,7 +6,7 @@ The shape of the data comes from the real code of yt-dlp 2026.12.12 and Instaloa
 import json, os, re, subprocess, sys, tempfile, unittest
 from pathlib import Path
 
-SCRIPT = os.environ.get("INSTAGRAM_SCRIPT", os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "skills/flashcards/scripts/instagram.py"))
+SCRIPT = os.environ.get("INSTAGRAM_SCRIPT", os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "plugins/learn-once-links/skills/study-links/scripts/instagram.py"))
 # runs the script with a network that only exists here
 START = """import io, os, runpy, socket, sys, urllib.request
 address = os.environ["FAKE_ADDRESS"]
@@ -34,12 +34,6 @@ elif name == "instaloader":
     for post in json.loads((here / "posts").read_text()):
         open(after("--dirname-pattern") + "/" + post["code"] + ".json", "w").write(json.dumps({{"node": post, "instaloader": {{"node_type": "Post"}}}}))
     open(after("--dirname-pattern") + "/nasa.json", "w").write(json.dumps({{"node": {{}}, "instaloader": {{"node_type": "Profile"}}}}))
-elif name.startswith("whisper"):
-    if (here / "no-cuda").exists() and "cpu" not in args:
-        sys.exit(print("RuntimeError: Library libcublas.so.12 is not found", file=sys.stderr))
-    open(after("--output_dir") + "/x.json", "w").write((here / "speech").read_text())
-else:
-    open(args[-1], "w").write("frame")
 """
 PIC = lambda n: {"formats": [], "thumbnails": [{"url": f"https://scontent.cdninstagram.com/{n}_s", "width": 320}, {"url": f"https://scontent.cdninstagram.com/{n}_big", "width": 1080}]}
 
@@ -49,7 +43,7 @@ class Instagram(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.dir = Path(tmp.name)
-        for name in ("yt-dlp", "instaloader", "whisper-ctranslate2", "ffmpeg"):
+        for name in ("yt-dlp", "instaloader"):
             (self.dir / name).write_text(FAKE)
             (self.dir / name).chmod(0o755)
         self.info({"_type": "playlist", "channel": "dev.tips", "timestamp": 1766700000, "description": "5 facts\n1. x", "entries": [PIC(1), {"formats": [{"url": "x"}], "duration": 12.5}]})
@@ -130,23 +124,8 @@ class Instagram(unittest.TestCase):
         self.assertEqual(self.calls(), [])
 
     def test_missing_programs(self):
-        for name, words in (("yt-dlp", ["post", "https://instagram.com/p/A"]), ("instaloader", ["account", "@a"]), ("whisper-ctranslate2", ["speech", __file__]), ("ffmpeg", ["frame", __file__, "0:01"])):
+        for name, words in (("yt-dlp", ["post", "https://instagram.com/p/A"]), ("instaloader", ["account", "@a"])):
             self.bad(f"{name} isn't installed", *words, path="/nonexistent")
-
-    def test_saved_video(self):
-        film = self.dir / "film.mp4"
-        film.write_text("film")
-        (self.dir / "speech").write_text(json.dumps({"language": "en", "segments": [{"start": 0, "text": " Hello  there."}, {"start": 65.5, "text": "Two."}, {"start": 70, "text": " "}]}))
-        out = self.good("speech", film, "--lang", "en", address="0.0.0.0")
-        self.assertIn("Language: en", out)
-        self.assertTrue(out.endswith("[0:00] Hello there.\n[1:05] Two.\n"))
-        self.assertIn("Wrote", self.good("speech", film, "-o", self.dir / "said.md"))
-        self.assertRegex(self.good("frame", film, "1:05", "-d", self.dir, address="0.0.0.0"), r"1:05  .*film-1m05s.png")
-        (self.dir / "no-cuda").touch()
-        self.assertIn("Hello there.", self.good("speech", film))
-        (self.dir / "speech").write_text('{"segments": []}')
-        self.bad("Nobody speaks", "speech", film)
-        self.bad("No such file", "speech", self.dir / "gone.mp4")
 
 
 if __name__ == "__main__":

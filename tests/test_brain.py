@@ -5,7 +5,7 @@ Run: python3 tests/test_brain.py
 import json, os, re, subprocess, sys, tempfile, unittest
 from pathlib import Path
 
-SCRIPT = os.environ.get("BRAIN_SCRIPT", os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "skills/second-brain/scripts/brain.py"))
+SCRIPT = os.environ.get("BRAIN_SCRIPT", os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "plugins/learn-once/skills/second-brain/scripts/brain.py"))
 PAGE = """---
 title: {title}
 subject: {subject}
