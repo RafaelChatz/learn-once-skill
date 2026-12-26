@@ -521,6 +521,20 @@ class Study(unittest.TestCase):
         self.assertIn("Time to tidy", self.good("status"))
         self.assertIn("tidy is on", self.good("switch", "tidy"))
 
+    def test_the_user_chooses_the_lesson_size(self):
+        self.assertNotIn("Lesson size", self.good("status", "Java"))
+        self.assertIn("Lesson size: normal", self.good("switch"))
+        self.assertIn("Lesson size: small", self.good("switch", "size", "small"))
+        self.assertIn("chosen by the user: small", self.good("status", "Java"))
+        self.assertIn("Lesson size: small", self.good("switch", "size"))
+        self.bad("size can be small, normal, large", "switch", "size", "off")
+        self.bad("tidy can be on, off", "switch", "tidy", "large")
+        self.assertIn("Lesson size: small", self.good("switch"))
+        self.assertIn("on   tidy", self.good("switch"))
+        self.assertIn("chosen by the user: large", (self.good("switch", "size", "large"), self.good("status"))[1])
+        self.good("switch", "size", "normal")
+        self.assertNotIn("Lesson size", self.good("status"))
+
     def test_offers_leave_the_rest_of_the_file_alone(self):
         file = self.dir / "claude/CLAUDE.md"
         self.assertIn("off  offers", self.good("switch"))

@@ -1,6 +1,6 @@
 {
   "name": "learn-once",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Study with Claude: short tutorials in Obsidian or Anytype to understand a topic, and Anki flashcards to remember it. From articles, books, videos, notes or code.",
   "author": {
     "name": "RafaelChatz"

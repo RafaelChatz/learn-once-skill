@@ -29,7 +29,7 @@ A lesson is a row in `todo`, also after it is finished. Everything else points t
 | `feedback` | What the user said about cards or pages | `id`, `text`, `subject`, `topic`, `always` (1: a lasting wish), `added`, `handled` |
 | `clearer` | A way of explaining that helped or didn't | `id`, `way` (everyday, steps, table ...), `text` (what was unclear, what was used), `subject`, `topic`, `helped` (1 or 0), `added` |
 | `agreed` | What the user said about always using a way | `way`, `subject` (empty: everywhere), `answer` (yes, no), `changed`, `seen` (the last `clearer.id` at that moment) |
-| `switch` | A feature the user switched on or off (no row: as from the start) | `name`, `value` (on, off), `changed`. `offers` isn't here but in `~/.claude/CLAUDE.md` |
+| `switch` | A feature the user switched on or off, and the lesson size (no row: as from the start) | `name`, `value` (on, off; for `size`: small, normal, large), `changed`. `offers` isn't here but in `~/.claude/CLAUDE.md` |
 
 Dates are `2026-12-25`. An empty date means: not yet. `PRAGMA user_version` is the version of the layout; the script updates older files by itself, and refuses a file from a newer version of the skill.
 

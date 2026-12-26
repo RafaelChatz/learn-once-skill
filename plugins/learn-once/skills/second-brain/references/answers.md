@@ -66,6 +66,7 @@ These are examples. Fit them to the case, and handle others in the same way.
 | Unclear | One question with the likely meanings: "Do you mean Java threads or virtual threads?" |
 | Choice saved | Java: only flashcards from now on. |
 | A feature switched | No more tidy-up reminders. |
+| Lesson size changed | Smaller lessons from now on: about 3-5 cards or a short page. |
 | One time only | OK, only flashcards this time. |
 | Saved for later | On your list: Docker basics. |
 | Already on the list | That's already on your list. |

@@ -29,11 +29,11 @@ It says what to make, what is still waiting to be saved, what is next on the use
 These hold for the whole conversation:
 
 - **One lesson at a time, but a whole one.** A big subject ("teach me Java") becomes a plan on the to-do list, then its first lesson. Things the user noted for it ("include: HashMap") must be in it, but the lesson teaches the topic in general.
-- **A book or a long video: up to a point.** Do one part (about 5-10 cards, or one page), say where you stopped, and save the place, so that "continue the book" works in any later conversation. Read `references/material.md` before you start.
+- **A book or a long video: up to a point.** Do one part (about 5-10 cards, or one page, unless `status` names another size), say where you stopped, and save the place, so that "continue the book" works in any later conversation. Read `references/material.md` before you start.
 - **A link is given once.** Save every source you use with `study.py source`. If it is for later, read it now and save what it teaches with the lesson, without repeating what they have (`references/gathering.md`).
 - **Keep feedback.** "Shorter answers from now on" is a lasting wish: `study.py feedback "..." --always` (`references/checking.md`).
 - **Explain it their way.** "I don't get it" needs a different explanation, not the same one again. Note what made it clear, and start there next time (`references/explaining.md`).
-- **Save choices at once.** When the user says "only a tutorial" or "from now on both", store it with `make`, so they never have to repeat it. Features such as reminders: `switch` (`references/session.md`).
+- **Save choices at once.** When the user says "only a tutorial" or "from now on both", store it with `make`, so they never have to repeat it. Lesson size and features such as reminders: `switch` (`references/session.md`).
 - **Short answers.** When something stops you, say in one sentence what the user must do: "You need to open the Anytype app to continue." That sentence is the whole answer. Leave out causes, alternatives and what you will do afterwards, unless they ask. Only add what they must know: something wasn't saved, or a fact couldn't be checked.
 - **Nothing is saved before the user has seen it and agreed**, unless they told you to save it straight away.
 

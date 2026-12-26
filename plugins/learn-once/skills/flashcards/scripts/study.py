@@ -58,6 +58,11 @@ FEATURES = {  # name: what it does, and what to do instead when it is off
     "links": ("a link to the tutorial on each card", "no tutorial links on new cards"),
     "offers": ("offer to save something for study at the end of a coding task", ""),  # not in the database: see offers_file
 }
+SIZES = {  # how much the user wants in one go
+    "small": "about 3-5 cards or one short page; from a book or video half the usual part",
+    "normal": "about 5-10 cards or one page",
+    "large": "two parts in one go, worked out one after the other; together about 10-20 cards or two pages",
+}
 OFFERS = ("<!-- study skills: offers -->", "<!-- study skills: end -->")
 STEPS = [TABLES, SOURCES, IDEAS, NEEDS, POINTS, CLEARER, SWITCHES]  # a database made by an older version gets the steps it is missing
 
@@ -529,11 +534,24 @@ def is_on(db, name):
     return not row or row["value"] == "on"
 
 
+def lesson_size(db):
+    row = db.execute("SELECT value FROM switch WHERE name = 'size'").fetchone()
+    return row["value"] if row else "normal"
+
+
 def switch(db, name, value):
+    if value and value not in (allowed := list(SIZES) if name == "size" else ["on", "off"]):
+        raise Problem(f"{name} can be {', '.join(allowed)}.")
+    if name == "size":
+        if value:
+            db.execute("INSERT OR REPLACE INTO switch VALUES ('size', ?, ?)", (value, today()))
+        print(f"Lesson size: {lesson_size(db)} ({SIZES[lesson_size(db)]})")
+        return
     if not name:
         for n, (what, _) in FEATURES.items():
             print(f"{'on ' if is_on(db, n) else 'off'}  {n}: {what}")
         print(f"Make: {MAKE[chosen(db)[0]]}  (changed with `make`)")
+        print(f"Lesson size: {lesson_size(db)} ({SIZES[lesson_size(db)]})  (changed with `switch size {'|'.join(SIZES)}`)")
         return
     if value:
         if name == "offers":
@@ -1018,6 +1036,8 @@ def status(db, subject, topic):
     if not subject:
         for r in db.execute("SELECT * FROM choice WHERE kind != 'all' ORDER BY name"):
             print(f"  {r['name']}: {MAKE[r['make']]}")
+    if (size := lesson_size(db)) != "normal":
+        print(f"Lesson size, chosen by the user: {size} ({SIZES[size]}). See \"Lesson size\" in references/session.md")
     show_feedback(db, subject, topic)
     section("Switched off by the user:", [f"{n}: {instead}" for n, (_, instead) in FEATURES.items() if n != "offers" and not is_on(db, n)])
     if is_on(db, "explaining"):
@@ -1056,9 +1076,9 @@ def main():
     command("make", "remember what to make, for a topic, a subject or everything").add_argument("what", choices=list(MAKE))
     commands.choices["make"].add_argument("subject", nargs="?", default="")
     commands.choices["make"].add_argument("topic", nargs="?", default="")
-    p = command("switch", "features the user can switch on and off; without a name, shows them all")
-    p.add_argument("name", nargs="?", default="", choices=["", *FEATURES], metavar="NAME", help="; ".join(f"{n}: {w}" for n, (w, _) in FEATURES.items()))
-    p.add_argument("value", nargs="?", choices=["on", "off"])
+    p = command("switch", "features the user can switch on and off, and the lesson size; without a name, shows them all")
+    p.add_argument("name", nargs="?", default="", choices=["", "size", *FEATURES], metavar="NAME", help="size: how much in one go; " + "; ".join(f"{n}: {w}" for n, (w, _) in FEATURES.items()))
+    p.add_argument("value", nargs="?", choices=["on", "off", *SIZES])
     command("todo", "the list", "subject").add_argument("--all", action="store_true", help="also what is done or dropped")
     p = command("add", "put something on the list", "title", "subject", "topic")
     p.add_argument("--note", default="", help="a source, or what the user wants")

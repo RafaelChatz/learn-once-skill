@@ -102,6 +102,22 @@ Put something on it when:
 
 "Next", "continue" and "go on" mean the first item of the subject you are on. Don't put your own ideas on the list; mention them, and add them if the user likes them. Things to change in the skills themselves aren't for this list.
 
+## Lesson size
+
+The user decides how much is made in one go, because they see how well it works with the model they use. "Smaller lessons", "do more at once" and "it skips things in long chapters" belong here. It counts for every subject until they change it; "just this once" isn't saved. `status` names it when it isn't normal, and then it replaces the amounts in the other guides.
+
+| Size | Cards or pages | From a book or a video |
+|---|---|---|
+| `small` | 3-5 cards, or one short page | 5-12 pages, 5-10 minutes |
+| `normal` | 5-10 cards, or one page | 10-25 pages, 10-20 minutes |
+| `large` | 10-20 cards, or two pages | Two normal parts |
+
+- **Large is two normal lessons, not one crowded one.** Read the first part, note its main points and draft it, then do the same with the second. Before you show them together, compare both with your notes, so that nothing is lost. Each keeps its own topic and page, and is marked `done` by itself. If the topic is finished after one, stop there: never fill up.
+- **Small is a whole piece of the topic**, not a thin version of all of it. If the lesson on the list holds more, put the rest on the list as its own lesson, with the notes that belong to it, and say so.
+- **The quality stays the same** in every size: the same checks, and every card worth keeping.
+- When the user points out things that were missed or wrong, repair them, and offer smaller lessons once. Don't change the size yourself, and don't guess it from the name of the model.
+- A wish with its own number ("always 15 cards for flags") is lasting feedback: `feedback "..." Geography --always`. It goes before the size.
+
 ## Features on and off
 
 `switch` shows what the user can switch, and what is on. "Show my settings", "stop reminding me to tidy up", "offer me cards while we code" all belong here (Anki's own settings are something else: `anki.py`).
@@ -123,4 +139,5 @@ Put something on it when:
 ```bash
 python3 "<skill-dir>/scripts/study.py" switch                  # everything, with on or off
 python3 "<skill-dir>/scripts/study.py" switch tidy off
+python3 "<skill-dir>/scripts/study.py" switch size small        # small, normal or large
 ```

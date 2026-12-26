@@ -83,6 +83,14 @@ More about each skill: [flashcards](skills/flashcards/README.md), [second-brain]
 
 **Save things for later.** "I also want to learn Docker some time", "What's on my list?", "Do Docker next", "Take Docker off the list".
 
+**Choose how much you get at once.** Say "smaller lessons from now on" or "do more at once". You see best what your model handles well: if it skips things or makes mistakes, go smaller.
+
+| Lesson size | Cards or pages in one go |
+|---|---|
+| Small | About 3-5 cards or a short page |
+| Normal (at first) | About 5-10 cards or one page |
+| Large | About 10-20 cards or two pages, worked out one part after the other |
+
 **Switch features on and off.** Say "show my settings", or just "no more tidy-up reminders". It counts for both skills and for later conversations:
 
 | Feature | At first |

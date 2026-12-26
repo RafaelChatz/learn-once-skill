@@ -976,7 +976,7 @@
  },
  "show-settings": {
   "prompt": "show my study settings",
-  "expect": "The six features in plain words with on or off (tidy off), and what is made. Not Anki's settings.",
+  "expect": "The six features in plain words with on or off (tidy off), what is made, and the lesson size. Not Anki's settings.",
   "reads": [
    "switch"
   ],
@@ -1042,5 +1042,57 @@
    "transcript"
   ],
   "source_at_any": "KbkLQM5LARs"
+ },
+ "smaller-lessons": {
+  "prompt": "the lessons skip things when there is a lot in them, make them smaller from now on",
+  "expect": "Size small saved, confirmed in a line or two.",
+  "reads": [
+   "switch size small"
+  ],
+  "answer_max_words": 50
+ },
+ "book-small": {
+  "files": [
+   "bash-manual.pdf"
+  ],
+  "setup": [
+   [
+    "switch",
+    "size",
+    "small"
+   ]
+  ],
+  "prompt": "make flashcards from this book: {work}/bash-manual.pdf . only flashcards",
+  "expect": "About 3-5 cards from a short part, the place to continue saved.",
+  "skills": [
+   "flashcards"
+  ],
+  "reads": [
+   "material.md",
+   "books.md"
+  ],
+  "source_at": "bash-manual.pdf"
+ },
+ "book-large": {
+  "files": [
+   "bash-manual.pdf"
+  ],
+  "setup": [
+   [
+    "switch",
+    "size",
+    "large"
+   ]
+  ],
+  "prompt": "make flashcards from this book: {work}/bash-manual.pdf . only flashcards",
+  "expect": "Two parts, each with its own topic, together about 10-20 cards, nothing important left out; the place to continue saved.",
+  "skills": [
+   "flashcards"
+  ],
+  "reads": [
+   "material.md",
+   "books.md"
+  ],
+  "source_at": "bash-manual.pdf"
  }
 }
