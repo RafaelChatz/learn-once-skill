@@ -47,7 +47,7 @@ Run them from this folder, at the same time to save time. They use throwaway dat
 
 ## With every change
 
-1. Update the READMEs in the same commit when the change affects them. The one at the top says what the plugins are and how to install them, the one of each plugin how to use it, the ones in the skills only what is special to that skill. Nothing twice.
+1. Update the READMEs in the same commit when the change affects them. The one at the top says what a new user needs to start (apps, install, set up, a few examples), the one of each plugin how to use it, the ones in the skills only what is special to that skill. Nothing twice, and short: what the user needs to know or do, not how it works inside.
 2. Read `SKILL.md` and the changed guide once more for contradictions between files.
 3. A release needs a higher `version` in the `.claude-plugin/plugin.json` of the plugin that changed, and a line in `CHANGELOG.md`, or users keep the old copy.
 

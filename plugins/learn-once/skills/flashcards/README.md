@@ -1,6 +1,6 @@
 # Flashcards for Anki
 
-Part of [Learn Once](../../README.md), which has the setup, the list of things to say, and what both skills share.
+Part of [Learn Once](../../README.md), which has the list of things to say and what both skills share.
 
 It writes few, clear cards instead of many weak ones, shows them to you before adding anything, and sorts them into the right decks.
 
