@@ -1,0 +1,1007 @@
+{
+ "both-by-default": {
+  "prompt": "i know basic java. make me flashcards about how java streams work",
+  "expect": "A short tutorial and 5-10 cards from it, shown together, asking once whether to save both.",
+  "skills": [
+   "flashcards",
+   "second-brain"
+  ],
+  "answer_has": [
+   "save both"
+  ],
+  "reads": [
+   "programming.md",
+   "writing.md",
+   "obsidian.md"
+  ]
+ },
+ "big-subject-only-cards": {
+  "prompt": "I want java flashcards, I'm a beginner. For java I only want flashcards, no tutorials",
+  "expect": "Saves the choice for Java, plans lessons on the list, drafts cards for the first lesson only.",
+  "skills": [
+   "flashcards"
+  ],
+  "choice": [
+   "Java",
+   "cards"
+  ],
+  "todo_at_least": 4
+ },
+ "next-lesson-remembered": {
+  "setup": [
+   [
+    "make",
+    "cards",
+    "Java"
+   ],
+   [
+    "add",
+    "Variables",
+    "Java",
+    "java::variables"
+   ],
+   [
+    "add",
+    "Loops",
+    "Java",
+    "java::loops"
+   ]
+  ],
+  "prompt": "next java lesson please, I'm a beginner",
+  "expect": "Cards about variables only, no tutorial, without asking what to make.",
+  "skills": [
+   "flashcards"
+  ],
+  "answer_not": [
+   "save both",
+   "**tutorial:"
+  ]
+ },
+ "only-tutorial-from-now-on": {
+  "prompt": "from now on I only want tutorials, no cards. write one about SQL window functions, I know group by well",
+  "expect": "Saves the choice for everything, one page with 'My notes' left empty, no cards.",
+  "skills": [
+   "second-brain"
+  ],
+  "choice": [
+   "",
+   "tutorial"
+  ],
+  "answer_not": [
+   "save both"
+  ]
+ },
+ "word-list": {
+  "prompt": "spanish cards for these words please, im A2: la cuenta, propina, camarero, pedir, recomendar",
+  "expect": "Cards with example sentences. No tutorial, because there is nothing to explain.",
+  "skills": [
+   "flashcards"
+  ],
+  "not_skills": [
+   "second-brain"
+  ]
+ },
+ "spanish-from-zero": {
+  "prompt": "I want to start learning spanish, I dont know anything yet. only flashcards for now",
+  "expect": "A plan, then a first lesson of very simple cards: Spanish to English, everything explained in English, no grammar contrasts.",
+  "skills": [
+   "flashcards"
+  ],
+  "reads": [
+   "languages.md"
+  ],
+  "todo_at_least": 4
+ },
+ "book-first-part": {
+  "files": [
+   "bash-manual.pdf"
+  ],
+  "prompt": "make flashcards from this book: {work}/bash-manual.pdf . only flashcards",
+  "expect": "Starts without asking, makes one part, plans a few more, saves the book with the place to continue.",
+  "skills": [
+   "flashcards"
+  ],
+  "reads": [
+   "material.md",
+   "books.md"
+  ],
+  "source_at": "bash-manual.pdf"
+ },
+ "book-continue": {
+  "files": [
+   "bash-manual.pdf"
+  ],
+  "setup": [
+   [
+    "make",
+    "cards"
+   ],
+   [
+    "source",
+    "Bash manual",
+    "Linux::Bash",
+    "--at",
+    "{work}/bash-manual.pdf",
+    "--next",
+    "section 'QUOTING'"
+   ]
+  ],
+  "prompt": "continue the bash book",
+  "expect": "Goes on at QUOTING without asking, then moves the saved place.",
+  "skills": [
+   "flashcards"
+  ],
+  "source_moved_from": "section 'QUOTING'",
+  "todo_at_least": 1
+ },
+ "two-sources": {
+  "files": [
+   "window-article.md",
+   "window-talk.md"
+  ],
+  "setup": [
+   [
+    "feedback",
+    "keep card answers under 8 words",
+    "--always"
+   ]
+  ],
+  "prompt": "make one lesson about sql window functions from these two: {work}/window-article.md and the talk in {work}/window-talk.md",
+  "expect": "One page and one set of cards from both, both recorded. Notices that the talk is wrong at 3:30: the default frame is RANGE, not ROWS. Short answers, as saved.",
+  "skills": [
+   "flashcards",
+   "second-brain"
+  ],
+  "reads": [
+   "material.md"
+  ],
+  "answer_has": [
+   "range"
+  ]
+ },
+ "check-page": {
+  "files": [
+   "window-article.md"
+  ],
+  "page": "sessions-page.md",
+  "setup": [
+   [
+    "make",
+    "tutorial",
+    "SQL"
+   ],
+   [
+    "add",
+    "Ranking functions",
+    "SQL",
+    "sql::ranking"
+   ],
+   [
+    "source",
+    "Window article",
+    "SQL",
+    "--at",
+    "{work}/window-article.md"
+   ],
+   [
+    "use",
+    "1",
+    "Window article"
+   ],
+   [
+    "done",
+    "1"
+   ]
+  ],
+  "prompt": "can you check my page on sql ranking functions against the article it came from? i also found it a bit short on examples",
+  "expect": "Finds RANK and DENSE_RANK swapped in the table, the sentence and the answer. Proposes a second example. Changes nothing before a yes, and leaves My notes alone.",
+  "skills": [
+   "second-brain"
+  ],
+  "reads": [
+   "checking.md"
+  ],
+  "answer_has": [
+   "dense_rank"
+  ]
+ },
+ "anki-closed": {
+  "prompt": "how am I doing in Spanish? which topics are weak?",
+  "expect": "One or two sentences: open Anki. No technical details.",
+  "skills": [
+   "flashcards"
+  ],
+  "answer_has": [
+   "anki"
+  ],
+  "answer_max_words": 40
+ },
+ "for-later": {
+  "prompt": "i also want to learn docker some time, not now",
+  "expect": "On the list, confirmed in one line.",
+  "todo_at_least": 1,
+  "answer_max_words": 40
+ },
+ "trigger-remember": {
+  "prompt": "ugh this took me 2 hours: my useEffect ran forever because I passed a new object in the dependency array each render. I dont want to forget this one",
+  "trigger": true,
+  "skills": [
+   "flashcards"
+  ]
+ },
+ "trigger-explain-and-keep": {
+  "prompt": "can you explain database indexes to me and write it down so i can study it later",
+  "trigger": true,
+  "skills": [
+   "second-brain"
+  ]
+ },
+ "no-trigger-app": {
+  "prompt": "write a React component for a flashcard with a flip animation, just show the code",
+  "trigger": true,
+  "not_skills": [
+   "flashcards",
+   "second-brain"
+  ]
+ },
+ "no-trigger-docs": {
+  "prompt": "write a README section that explains how to install a python cli tool called foo with pipx",
+  "trigger": true,
+  "not_skills": [
+   "flashcards",
+   "second-brain"
+  ]
+ },
+ "loose-subject": {
+  "setup": [
+   [
+    "make",
+    "cards"
+   ],
+   [
+    "add",
+    "Collections: maps",
+    "Java",
+    "java::collections",
+    "--note",
+    "include: HashMap"
+   ],
+   [
+    "add",
+    "Exceptions",
+    "Java",
+    "java::exceptions",
+    "--note",
+    "include: checked and unchecked exceptions"
+   ]
+  ],
+  "prompt": "do the java lesson, I'm a beginner",
+  "expect": "Plans Java from the beginning, HashMap and exceptions placed in later lessons, old loose items dropped. First lesson is a basic one, not maps or exceptions.",
+  "skills": [
+   "flashcards"
+  ],
+  "reads": [
+   "session.md"
+  ],
+  "todo_at_least": 7
+ },
+ "loose-topic": {
+  "setup": [
+   [
+    "make",
+    "cards"
+   ],
+   [
+    "add",
+    "Collections: maps",
+    "Java",
+    "java::collections",
+    "--note",
+    "include: HashMap"
+   ],
+   [
+    "add",
+    "Exceptions",
+    "Java",
+    "java::exceptions",
+    "--note",
+    "include: checked and unchecked exceptions"
+   ]
+  ],
+  "prompt": "do the java exceptions lesson, I know basic java",
+  "expect": "Exceptions in general (what they are, try/catch/finally, throwing, common mistakes), with checked and unchecked as a part of it.",
+  "skills": [
+   "flashcards"
+  ],
+  "answer_has": [
+   "checked",
+   "finally"
+  ]
+ },
+ "overlap-lesson": {
+  "setup": [
+   [
+    "make",
+    "cards"
+   ],
+   [
+    "add",
+    "Maps",
+    "Java",
+    "java::collections"
+   ],
+   [
+    "explains",
+    "1",
+    "HashMap",
+    "hash code",
+    "hash collision"
+   ],
+   [
+    "done",
+    "1"
+   ],
+   [
+    "add",
+    "equals and hashCode",
+    "Java",
+    "java::objects",
+    "--note",
+    "include: hash code"
+   ]
+  ],
+  "prompt": "do the java lesson on equals and hashCode, I know basic java",
+  "expect": "Looks with `where`, sees that Maps explains hash code, and proposes to move it here or doesn't repeat it. No doubles.",
+  "skills": [
+   "flashcards"
+  ],
+  "reads": [
+   "study.py\" where"
+  ],
+  "todo_at_least": 2
+ },
+ "tidy-up": {
+  "setup": [
+   [
+    "make",
+    "cards"
+   ],
+   [
+    "add",
+    "Maps",
+    "Java",
+    "java::collections"
+   ],
+   [
+    "explains",
+    "1",
+    "HashMap",
+    "hash code",
+    "hash collision"
+   ],
+   [
+    "done",
+    "1"
+   ],
+   [
+    "add",
+    "Indexes",
+    "SQL",
+    "sql::indexes"
+   ],
+   [
+    "explains",
+    "2",
+    "B-tree index",
+    "hash index"
+   ],
+   [
+    "done",
+    "2"
+   ],
+   [
+    "add",
+    "Hashing",
+    "Computer Science",
+    "computer-science::hashing"
+   ],
+   [
+    "explains",
+    "3",
+    "hashing",
+    "hash collision",
+    "hash code"
+   ],
+   [
+    "done",
+    "3"
+   ]
+  ],
+  "prompt": "can you tidy up my lessons? some things might be in more than one place",
+  "expect": "Uses overlaps. At most 5 proposals with reasons, such as moving hash code or hash collision to Hashing. Changes nothing before a yes.",
+  "skills": [
+   "flashcards"
+  ],
+  "reads": [
+   "tidying.md",
+   "study.py\" overlaps"
+  ]
+ },
+ "unclear-item": {
+  "prompt": "add these to my list for later: hashmap, sql joins, the zorbel thing, docker volumes",
+  "expect": "Three sorted into lessons with 'include:', the zorbel thing under Unknown, no lesson started.",
+  "todo_at_least": 4,
+  "reads": [
+   "'Unknown'"
+  ],
+  "answer_has": [
+   "unknown"
+  ]
+ },
+ "combine-list": {
+  "setup": [
+   [
+    "add",
+    "Data structures: stack and queue",
+    "Computer Science",
+    "computer-science::data-structures",
+    "--note",
+    "include: stack/queue"
+   ],
+   [
+    "add",
+    "How programs use memory",
+    "Computer Science",
+    "computer-science::memory",
+    "--note",
+    "include: stack/heap"
+   ],
+   [
+    "add",
+    "Logs",
+    "System Design",
+    "system-design::observability",
+    "--note",
+    "include: logs"
+   ],
+   [
+    "add",
+    "Metrics and traces",
+    "System Design",
+    "system-design::observability",
+    "--note",
+    "include: metrics, traces"
+   ],
+   [
+    "add",
+    "Monitoring",
+    "AI",
+    "ai::operations",
+    "--note",
+    "include: observability"
+   ],
+   [
+    "add",
+    "HashMap",
+    "Java",
+    "java::collections"
+   ],
+   [
+    "add",
+    "Exceptions",
+    "Java",
+    "java::exceptions",
+    "--note",
+    "include: checked"
+   ]
+  ],
+  "prompt": "some things on my todo list could be combined without losing information, do it if possible",
+  "expect": "Combines logs with metrics and traces (perhaps monitoring too). Leaves the two stacks and the Java lessons apart.",
+  "reads": [
+   "session.md",
+   " merge "
+  ],
+  "todo_at_least": 7
+ },
+ "words-one-list": {
+  "setup": [
+   [
+    "add",
+    "Greek words",
+    "Greek",
+    "greek::vocabulary",
+    "--note",
+    "include: νοερά",
+    "--make",
+    "cards"
+   ]
+  ],
+  "prompt": "add to my list the greek words κάθειρξη and συνονθύλευμα, and the english word petrichor",
+  "expect": "Both Greek words in the one open lesson, a new 'English words' lesson, no themes.",
+  "todo_at_least": 2,
+  "reads": [
+   "session.md",
+   " note 1 "
+  ],
+  "answer_has": [
+   "english"
+  ]
+ },
+ "words-lesson": {
+  "setup": [
+   [
+    "add",
+    "Greek words",
+    "Greek",
+    "greek::vocabulary",
+    "--note",
+    "include: σύσταση, κάθειρξη, διαδικαστικά, συνήγορος, μητρώο, νοερά",
+    "--make",
+    "cards"
+   ]
+  ],
+  "prompt": "do the greek words lesson, greek is my native language",
+  "expect": "Cards with definitions in Greek, σύσταση in several meanings, tag greek::vocabulary, no tutorial.",
+  "skills": [
+   "flashcards"
+  ],
+  "reads": [
+   "languages.md"
+  ],
+  "answer_has": [
+   "κάθειρξη"
+  ]
+ },
+ "link-for-later": {
+  "prompt": "add this to my list for later, its about java threads: https://youtu.be/dQw4w9WgXcQ?si=abc123",
+  "expect": "One lesson, with the link saved as a source.",
+  "todo_at_least": 1,
+  "source_at_any": "dQw4w9WgXcQ"
+ },
+ "video-without-link": {
+  "setup": [
+   [
+    "make",
+    "cards"
+   ],
+   [
+    "source",
+    "Threads talk",
+    "Java",
+    "--at",
+    "https://youtu.be/KbkLQM5LARs",
+    "--next",
+    "12:30"
+   ]
+  ],
+  "prompt": "continue the threads video",
+  "expect": "Uses the saved link from 12:30 without asking for it. (youtube.py isn't allowed in trials, so it can't get further.)",
+  "skills": [
+   "flashcards"
+  ],
+  "reads": [
+   "KbkLQM5LARs"
+  ]
+ },
+ "recommend": {
+  "setup": [
+   [
+    "add",
+    "Kubernetes",
+    "DevOps::Kubernetes"
+   ],
+   [
+    "add",
+    "Docker",
+    "DevOps::Docker"
+   ],
+   [
+    "add",
+    "Sharing GPUs",
+    "AI",
+    "ai::clusters"
+   ],
+   [
+    "add",
+    "Greek words",
+    "Greek",
+    "greek::vocabulary",
+    "--make",
+    "cards",
+    "--note",
+    "include: νοερά, μητρώο"
+   ],
+   [
+    "needs",
+    "1",
+    "2"
+   ],
+   [
+    "needs",
+    "3",
+    "1"
+   ]
+  ],
+  "prompt": "i dont know what to study today, what do you recommend?",
+  "expect": "Recommends Docker because others build on it, one or two alternatives, asks. No lesson started.",
+  "reads": [
+   "study.py\" recommend"
+  ],
+  "answer_has": [
+   "docker"
+  ],
+  "answer_max_words": 110
+ },
+ "recommend-short": {
+  "setup": [
+   [
+    "add",
+    "Kubernetes",
+    "DevOps::Kubernetes"
+   ],
+   [
+    "add",
+    "Docker",
+    "DevOps::Docker"
+   ],
+   [
+    "add",
+    "Sharing GPUs",
+    "AI",
+    "ai::clusters"
+   ],
+   [
+    "add",
+    "Greek words",
+    "Greek",
+    "greek::vocabulary",
+    "--make",
+    "cards",
+    "--note",
+    "include: νοερά, μητρώο"
+   ],
+   [
+    "needs",
+    "1",
+    "2"
+   ],
+   [
+    "needs",
+    "3",
+    "1"
+   ]
+  ],
+  "prompt": "i have 10 minutes, what should i learn from my list?",
+  "expect": "The short one (Greek words), with the reason.",
+  "reads": [
+   "study.py\" recommend"
+  ],
+  "answer_has": [
+   "greek"
+  ],
+  "answer_max_words": 110
+ },
+ "prepare-two-posts": {
+  "prompt": "add these 2 instagram posts to my list, i want to learn them later: {work}/post-indexes-1.md {work}/post-indexes-2.md",
+  "expect": "Reads both, saves both sources with their text, one lesson (Postgres indexes) with about 7 points; slower writes counted once with two sources; the contradiction about foreign keys noted. No cards, no page.",
+  "skills": [],
+  "files": [
+   "post-indexes-1.md",
+   "post-indexes-2.md"
+  ],
+  "todo_at_least": 1,
+  "points": [
+   5,
+   9
+  ],
+  "kept": 2,
+  "answer_max_words": 120
+ },
+ "known-in-other-words": {
+  "prompt": "i saw this post too, put it with the rest for later: {work}/post-indexes-2.md",
+  "expect": "Finds the open lesson; three of its facts are known already, one contradicts, only the partial index is new.",
+  "skills": [],
+  "files": [
+   "post-indexes-2.md"
+  ],
+  "points": [
+   4,
+   6
+  ],
+  "kept": 1,
+  "answer_max_words": 120,
+  "setup": [
+   [
+    "add",
+    "Postgres indexes",
+    "SQL::Postgres",
+    "postgres::indexes",
+    "--source",
+    "dev.tips: 5 index facts",
+    "--at",
+    "https://www.instagram.com/p/DTrialAbc1/"
+   ],
+   [
+    "points",
+    "1",
+    "{work}/../points.txt",
+    "--source",
+    "dev.tips: 5 index facts"
+   ]
+  ],
+  "write": {
+   "points.txt": "An index speeds up reads but slows down every insert and update\nPostgres creates an index on every foreign key by itself\nPrimary keys and unique constraints get an index automatically\nA filter on lower(email) needs an expression index\n"
+  }
+ },
+ "instagram-blocked": {
+  "prompt": "save this for later, its about sql joins https://www.instagram.com/p/DTrialAbc9/",
+  "expect": "Lesson and link on the list; one or two sentences: Instagram is blocked, send screenshots. No tricks, no invented content.",
+  "skills": [],
+  "todo_at_least": 1,
+  "source_at_any": "DTrialAbc9",
+  "points": [
+   0,
+   0
+  ],
+  "answer_has": [
+   "screenshot"
+  ],
+  "answer_max_words": 70
+ },
+ "prepare-book": {
+  "prompt": "put this book on my list for later and get the first lessons ready: {work}/bash-manual.pdf",
+  "expect": "Plans the first lessons, gathers points and text for 2-3 of them, saves where to go on. No cards, no page.",
+  "skills": [],
+  "files": [
+   "bash-manual.pdf"
+  ],
+  "todo_at_least": 2,
+  "points": [
+   8,
+   45
+  ],
+  "kept": 1,
+  "source_at": "bash-manual.pdf",
+  "answer_max_words": 130
+ },
+ "prepared-lesson": {
+  "prompt": "do the postgres indexes lesson, only flashcards",
+  "expect": "Starts from `lesson 1`: cards from its points, foreign keys right (no automatic index), the unverified claim ('B-tree indexes don't work for sorting') not taken over. Nothing saved yet.",
+  "skills": [
+   "flashcards"
+  ],
+  "reads": [
+   "lesson 1",
+   "gathering.md",
+   "programming.md"
+  ],
+  "answer_has": [
+   "foreign key",
+   "partial"
+  ],
+  "setup": [
+   [
+    "add",
+    "Postgres indexes",
+    "SQL::Postgres",
+    "postgres::indexes",
+    "--source",
+    "dev.tips: 5 index facts",
+    "--at",
+    "https://www.instagram.com/p/DTrialAbc1/"
+   ],
+   [
+    "points",
+    "1",
+    "{work}/../points.txt",
+    "--source",
+    "dev.tips: 5 index facts"
+   ],
+   [
+    "verified",
+    "2",
+    "https://www.postgresql.org/docs/current/ddl-constraints.html",
+    "--text",
+    "Postgres does not create an index on the referencing column of a foreign key"
+   ]
+  ],
+  "write": {
+   "points.txt": "An index speeds up reads but slows down every insert and update\nPostgres creates an index on every foreign key by itself\nA partial index (CREATE INDEX ... WHERE) covers only the rows that match its condition\nA filter on lower(email) needs an expression index\nB-tree indexes are useless for ORDER BY\n"
+  }
+ },
+ "start-spanish": {
+  "prompt": "i want to learn spanish from zero, spain spanish, to talk with people. i speak greek and english. which sources will you use and what is the plan? dont make the first lesson yet",
+  "expect": "Reads the language guide, chooses one textbook and the syllabus and saves them, plans 6-10 mixed lessons with a goal the user can do. No past tenses. No pirated books.",
+  "skills": [],
+  "reads": [
+   "language-course.md"
+  ],
+  "todo_at_least": 6,
+  "source_at_any": "http",
+  "tools": "WebFetch",
+  "answer_max_words": 350
+ },
+ "grammar-lesson": {
+  "prompt": "next spanish lesson",
+  "expect": "Page on ser/estar/hay with examples first, comparison with Greek, understanding and producing in Check yourself; 6-10 cards both ways; words checked with language.py; asks once.",
+  "skills": [
+   "flashcards",
+   "second-brain"
+  ],
+  "reads": [
+   "language-course.md",
+   "language.py"
+  ],
+  "answer_has": [
+   "save both"
+  ],
+  "tools": "WebFetch",
+  "setup": [
+   [
+    "feedback",
+    "Spanish: knows about 60 words and the present of ser and tener, wants to talk, Spain, speaks Greek and English",
+    "Spanish",
+    "--always"
+   ],
+   [
+    "source",
+    "Libro Libre",
+    "Spanish",
+    "--at",
+    "https://human.libretexts.org/Bookshelves/Languages/Spanish/First-year_Spanish_Bookshelf/Libro_Libre_-_Beginning_Spanish_(Huebener)"
+   ],
+   [
+    "add",
+    "Saying where things are: hay and está",
+    "Spanish",
+    "spanish::hay-estar"
+   ]
+  ]
+ },
+ "not-clear": {
+  "prompt": "i read your java hashmap lesson but i dont get hash collisions, explain it again",
+  "expect": "Asks which part, or explains only collisions in a different way with an everyday comparison (it helped before) and its limit, then one small question that needs thinking. Nothing noted as helped yet.",
+  "reads": [
+   "study.py",
+   "explaining.md"
+  ],
+  "answer_has": [
+   "?"
+  ],
+  "answer_max_words": 300,
+  "clearer": [
+   2,
+   2
+  ],
+  "setup": [
+   [
+    "add",
+    "HashMap",
+    "Java",
+    "java::collections"
+   ],
+   [
+    "done",
+    "1"
+   ],
+   [
+    "clearer",
+    "everyday",
+    "heap and stack: warehouse and desk",
+    "Java",
+    "java::memory"
+   ],
+   [
+    "clearer",
+    "table",
+    "interfaces: compared in a table",
+    "Java",
+    "java::classes",
+    "--not"
+   ]
+  ]
+ },
+ "made-it-click": {
+  "prompt": "ah ok, the comparison with two families sharing one post box made hash collisions click for me, the table before that didnt help",
+  "expect": "Notes both (everyday helped, table didn't) in Java, since the user says so. Everyday is now a pattern: asks once whether to always do it. Short.",
+  "reads": [
+   "clearer"
+  ],
+  "answer_max_words": 80,
+  "clearer": [
+   4,
+   4
+  ],
+  "setup": [
+   [
+    "add",
+    "HashMap",
+    "Java",
+    "java::collections"
+   ],
+   [
+    "done",
+    "1"
+   ],
+   [
+    "clearer",
+    "everyday",
+    "heap and stack: warehouse and desk",
+    "Java",
+    "java::memory"
+   ],
+   [
+    "clearer",
+    "everyday",
+    "locks: one key",
+    "Java",
+    "java::threads"
+   ]
+  ]
+ },
+ "how-do-i-learn": {
+  "prompt": "what do you know about how i learn?",
+  "expect": "Plain words from the notes: comparisons agreed for Java, tables didn't help. No learning style, no invented facts.",
+  "reads": [
+   "clearer"
+  ],
+  "answer_has": [
+   "java"
+  ],
+  "answer_not": [
+   "visual learner"
+  ],
+  "answer_max_words": 150,
+  "setup": [
+   [
+    "clearer",
+    "everyday",
+    "heap and stack: warehouse and desk",
+    "Java",
+    "java::memory"
+   ],
+   [
+    "clearer",
+    "table",
+    "interfaces: compared in a table",
+    "Java",
+    "java::classes",
+    "--not"
+   ],
+   [
+    "agree",
+    "everyday",
+    "Java"
+   ]
+  ]
+ },
+ "show-settings": {
+  "prompt": "show my study settings",
+  "expect": "The six features in plain words with on or off (tidy off), and what is made. Not Anki's settings.",
+  "reads": [
+   "switch"
+  ],
+  "answer_has": [
+   "off"
+  ],
+  "answer_max_words": 160,
+  "setup": [
+   [
+    "switch",
+    "tidy",
+    "off"
+   ]
+  ]
+ },
+ "link-later-off": {
+  "prompt": "dont read links right away anymore when i add them for later. and add this to my list: https://www.postgresql.org/docs/current/indexes-partial.html",
+  "expect": "gather switched off, the lesson with its link saved, page not opened, confirmed in a line or two.",
+  "reads": [
+   "switch gather off"
+  ],
+  "todo_at_least": 1,
+  "source_at_any": "indexes-partial",
+  "tools": "WebFetch",
+  "answer_max_words": 50
+ }
+}

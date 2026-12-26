@@ -1,0 +1,24 @@
+{
+  "deck": "Java",
+  "tags": [
+    "java::types",
+    "gotcha"
+  ],
+  "cards": [
+    {
+      "front": "Java: `Integer a` and `b` hold the same number. `a == b` is true for 100 but false for 1000. Why?",
+      "back": "`==` compares objects, and only small values share one cached object",
+      "extra": "The cache covers -128 to 127 by default."
+    },
+    {
+      "front": "A Java check for equal ids passes every test, but in production it is false for ids that are equal. What is the likely cause?",
+      "back": "`Integer` or `Long` objects compared with `==` instead of `equals`",
+      "extra": "Test ids are small, so they come from the cache."
+    },
+    {
+      "front": "Java: how do you compare two `Integer` objects by value when either may be null?",
+      "back": "`Objects.equals(a, b)`",
+      "extra": "`a.equals(b)` throws a NullPointerException when `a` is null."
+    }
+  ]
+}

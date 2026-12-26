@@ -1,0 +1,12 @@
+{
+  "deck": "SQL::Postgres",
+  "tags": ["video::janeexplainsit::isolation-levels"],
+  "cards": [
+    {"deck": "SQL", "front": "SQL: a transaction reads a change that another transaction hasn't committed yet. What is this anomaly called?", "back": "Dirty read", "extra": "The change may still be rolled back. [JaneExplainsIT, 1:45](https://youtu.be/KbkLQM5LARs?t=105)", "tags": ["sql::isolation"]},
+    {"deck": "SQL", "front": "SQL: how does a phantom read differ from a non-repeatable read?", "back": "Phantom: the set of matching rows changes. Non-repeatable: the values in a row already read change.", "extra": "Both happen when the same transaction reads twice. [JaneExplainsIT, 2:15](https://youtu.be/KbkLQM5LARs?t=135)", "tags": ["sql::isolation"]},
+    {"deck": "SQL", "front": "Two doctors are on call and one must stay. Two concurrent transactions each count 2, and each signs off a different doctor. Which isolation level prevents this?", "back": "Serializable", "extra": "No serial order of the two could end with nobody on call. This case is called write skew. [JaneExplainsIT, 3:53](https://youtu.be/KbkLQM5LARs?t=233)", "tags": ["sql::isolation", "concurrency"]},
+    {"front": "Postgres: what happens if you ask for `READ UNCOMMITTED`?", "back": "You get Read Committed behaviour", "extra": "So dirty reads never happen in Postgres. [JaneExplainsIT, 5:10](https://youtu.be/KbkLQM5LARs?t=310)", "tags": ["postgres::isolation"]},
+    {"front": "Postgres, `REPEATABLE READ`: at what moment is the transaction's snapshot taken?", "back": "At its first query, not at `BEGIN`", "extra": "The video says \"at the beginning\"; the Postgres manual, 13.2.2, is more exact. [JaneExplainsIT, 7:02](https://youtu.be/KbkLQM5LARs?t=422)", "tags": ["postgres::isolation", "gotcha"]},
+    {"front": "Postgres, `REPEATABLE READ`: you update a row that another transaction changed and committed after your snapshot. What happens, and what must your code do?", "back": "It fails with a serialization error; retry the whole transaction", "extra": "`could not serialize access due to concurrent update`. [JaneExplainsIT, 7:02](https://youtu.be/KbkLQM5LARs?t=422)", "tags": ["postgres::isolation", "concurrency"]}
+  ]
+}

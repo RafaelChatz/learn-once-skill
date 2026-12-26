@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+.DS_Store
+# A free book for the trials with a PDF: https://www.gnu.org/software/bash/manual/bash.pdf
+tests/trials/files/bash-manual.pdf

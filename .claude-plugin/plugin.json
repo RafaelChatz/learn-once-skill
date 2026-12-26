@@ -1,0 +1,22 @@
+{
+  "name": "learn-once",
+  "version": "0.1.0",
+  "description": "Study with Claude: short tutorials in Obsidian or Anytype to understand a topic, and Anki flashcards to remember it. From articles, books, videos, notes or code.",
+  "author": {
+    "name": "RafaelChatz"
+  },
+  "homepage": "https://github.com/RafaelChatz/learn-once-skill",
+  "repository": "https://github.com/RafaelChatz/learn-once-skill",
+  "license": "MIT",
+  "keywords": [
+    "study",
+    "learning",
+    "anki",
+    "flashcards",
+    "spaced-repetition",
+    "obsidian",
+    "anytype",
+    "second-brain",
+    "skills"
+  ]
+}

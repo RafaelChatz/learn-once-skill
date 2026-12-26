@@ -1,0 +1,84 @@
+{
+  "deck": "Spanish",
+  "tags": [],
+  "cards": [
+    {
+      "type": "reversed",
+      "front": "el pueblo",
+      "back": "the village, small town",
+      "tags": [
+        "spanish::places"
+      ]
+    },
+    {
+      "type": "reversed",
+      "front": "el mapa",
+      "back": "the map",
+      "tags": [
+        "spanish::things"
+      ]
+    },
+    {
+      "type": "reversed",
+      "front": "el barco",
+      "back": "the ship, boat",
+      "tags": [
+        "spanish::things"
+      ]
+    },
+    {
+      "type": "reversed",
+      "front": "todos los veranos",
+      "back": "every summer",
+      "tags": [
+        "spanish::time"
+      ]
+    },
+    {
+      "type": "cloze",
+      "text": "Cuando {{c1::era::ser, yo}} pequeño, vivía cerca del mar.",
+      "extra": "Background, no clear end: imperfect",
+      "tags": [
+        "spanish::past-tenses"
+      ]
+    },
+    {
+      "type": "cloze",
+      "text": "Un día mi abuelo me {{c1::regaló::regalar}} un libro.",
+      "extra": "One finished event (un día): preterite",
+      "tags": [
+        "spanish::past-tenses"
+      ]
+    },
+    {
+      "front": "What is the difference?\n`Vivía en un pueblo.`\n`Viví dos años en un pueblo.`",
+      "back": "I was living there (background) / I lived there for two years (finished)",
+      "tags": [
+        "spanish::past-tenses"
+      ]
+    },
+    {
+      "type": "cloze",
+      "text": "Este café es {{c1::para::for}} ti.",
+      "extra": "para = who receives it",
+      "tags": [
+        "spanish::por-para"
+      ]
+    },
+    {
+      "type": "cloze",
+      "text": "Gracias {{c1::por::for}} todo.",
+      "extra": "por = the reason for the thanks",
+      "tags": [
+        "spanish::por-para"
+      ]
+    },
+    {
+      "front": "Why `Lucía es capitana` but `Lucía está en su barco`?",
+      "back": "ser for what someone is, estar for where someone is",
+      "tags": [
+        "spanish::ser-estar"
+      ]
+    }
+  ]
+}

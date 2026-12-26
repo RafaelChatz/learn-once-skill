@@ -1,0 +1,33 @@
+{
+  "deck": "Science",
+  "tags": [
+    "science::tides"
+  ],
+  "cards": [
+    {
+      "front": "Why does the Moon raise a bulge in the oceans on both sides of the Earth?",
+      "back": "It pulls harder on the near side than on the far side, and the difference stretches the oceans both ways"
+    },
+    {
+      "front": "Why do most coasts have two high tides in about a day?",
+      "back": "As the Earth turns, the coast passes through both ocean bulges"
+    },
+    {
+      "front": "High tides follow a cycle of about 24 h 50 min. Where do the extra 50 minutes come from?",
+      "back": "The Moon moves along its orbit while the Earth turns"
+    },
+    {
+      "front": "It is full moon. What kind of tide do you expect, and why?",
+      "back": "A spring tide: Sun and Moon line up, so their effects add",
+      "extra": "The same happens at new moon. The name has nothing to do with the season."
+    },
+    {
+      "front": "What is the difference between a spring tide and a neap tide?",
+      "back": "Spring tides are extra large, neap tides are weak"
+    },
+    {
+      "front": "Why are tides weakest at the quarter moons?",
+      "back": "Sun and Moon pull at right angles and partly cancel"
+    }
+  ]
+}
