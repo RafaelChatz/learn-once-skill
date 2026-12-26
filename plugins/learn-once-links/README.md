@@ -8,10 +8,10 @@ An optional add-on for [Learn Once](../learn-once/README.md). With it, you send 
 
 ## Install
 
-The main plugin comes first ([how](../../README.md#install)). Then, in Claude Code:
+The main plugin comes first ([how](../../README.md#install)). Then, in a terminal:
 
-```
-/plugin install learn-once-links --marketplace RafaelChatz/learn-once-skill
+```bash
+claude plugin install learn-once-links@learn-once
 ```
 
 It also needs these programs. It never installs them itself:

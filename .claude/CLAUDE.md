@@ -2,10 +2,10 @@
 
 Two plugins in one repository:
 
-- `plugins/learn-once`: the skills `flashcards` and `second-brain`. This folder is what Anthropic's directory checks, and what people get when they install it, so everything it needs is inside.
-- `plugins/learn-once-links`: an optional add-on with the skill `study-links`, only on GitHub. It fetches YouTube and Instagram links.
+- `plugins/learn-once`: the skills `flashcards` and `second-brain`. People who install it get only this folder, so everything it needs is inside.
+- `plugins/learn-once-links`: an optional add-on with the skill `study-links`. It fetches YouTube and Instagram links.
 
-**Nothing in `plugins/learn-once` may fetch from YouTube or Instagram.** Both sites forbid it without permission, and the directory's [policy](https://support.claude.com/en/articles/13145358-anthropic-software-directory-policy) (3.F) wants software to connect only to what its developer owns or controls. `references/links.md` says what to do with such a link: load `study-links` if it is there, otherwise ask for the text. A test checks this. The add-on has no `dependencies` entry on purpose: someone who has the main plugin from the directory would get it a second time.
+**Nothing in `plugins/learn-once` may fetch from YouTube or Instagram.** Both sites forbid it without permission, so only people who choose the add-on use it. `references/links.md` says what to do with such a link: load `study-links` if it is there, otherwise ask for the text. A test checks this. The add-on has no `dependencies` entry on purpose: someone who has the main plugin from another place, such as a copied folder, would get it a second time.
 
 In `learn-once`, paths below are from `plugins/learn-once/`. The two skills work alone and together: with both, a request to learn a topic gives a tutorial and cards. The steps for that are only in `skills/second-brain/SKILL.md` ("Tutorial and cards together"); `flashcards` points there.
 

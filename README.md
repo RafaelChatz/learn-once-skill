@@ -19,16 +19,17 @@ Study skills for [Claude Code](https://claude.com/claude-code) that help you und
 
 ## Install
 
-In Claude Code:
+In a terminal:
 
-```
-/plugin install learn-once --marketplace RafaelChatz/learn-once-skill
+```bash
+claude plugin marketplace add RafaelChatz/learn-once-skill
+claude plugin install learn-once@learn-once
 ```
 
-Then start a new session and [set up your apps](plugins/learn-once/README.md#set-up). The add-on, if you want it:
+The first line tells Claude Code to look in this GitHub repository, and the second installs the plugin from it. Then start a new Claude Code session and [set up your apps](plugins/learn-once/README.md#set-up). The add-on, if you want it:
 
-```
-/plugin install learn-once-links --marketplace RafaelChatz/learn-once-skill
+```bash
+claude plugin install learn-once-links@learn-once
 ```
 
 **Only one of the skills?** Copy just its folder:

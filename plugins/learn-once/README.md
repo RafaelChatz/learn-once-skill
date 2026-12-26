@@ -17,7 +17,7 @@ It works with articles, books (PDF), video transcripts, screenshots, your notes,
 
 ## What you need
 
-- Claude Code and Python 3, on the same computer as your study apps
+- Claude Code, Git and Python 3, on the same computer as your study apps
 - For cards: [Anki](https://apps.ankiweb.net) with the [AnkiConnect](https://ankiweb.net/shared/info/2055492159) add-on
 - For tutorials: [Obsidian](https://obsidian.md) **or** the [Anytype](https://anytype.io) desktop app
 - Optional, for PDFs: `pdftotext` and `pdftoppm`, from the `poppler-utils` package
@@ -27,16 +27,17 @@ Tested on Linux with Anki 26.11, Obsidian 1.16.2 and Anytype 0.57.7. macOS and W
 
 ## Set up
 
-In Claude Code:
+In a terminal:
 
-```
-/plugin install learn-once --marketplace RafaelChatz/learn-once-skill
+```bash
+claude plugin marketplace add RafaelChatz/learn-once-skill
+claude plugin install learn-once@learn-once
 ```
 
-Then start a new session, and set up the apps you use:
+Then start a new Claude Code session, and set up the apps you use:
 
 - **Anki**: open **Tools > Add-ons > Get Add-ons**, enter `2055492159`, and restart Anki. Keep Anki open while Claude adds cards.
-- **Obsidian or Anytype**: follow [the two short steps](skills/second-brain/README.md#connect-your-app).
+- **Obsidian or Anytype**: follow [the short steps](skills/second-brain/README.md#connect-your-app).
 
 ## Use it
 
