@@ -6,7 +6,7 @@ Each page covers one topic, with a worked example, a few questions to test yours
 
 ## Connect your app
 
-**Which app?** Use the one you have. If you are still choosing: Obsidian keeps your notes as ordinary files, and Anytype has lists, sync and encryption built in. Know that Anytype's makers are [working on a new app](https://community.anytype.io/t/anytwo-and-the-future-of-anytype/31235) to replace it, with a tool to move your notes.
+**Which app?** Use the one you have. If you have both, Claude asks once which one to use. If you are still choosing: Obsidian keeps your notes as ordinary files, and Anytype has lists, sync and encryption built in. Know that Anytype's makers are [working on a new app](https://community.anytype.io/t/anytwo-and-the-future-of-anytype/31235) to replace it, with a tool to move your notes.
 
 ### Connect Obsidian
 

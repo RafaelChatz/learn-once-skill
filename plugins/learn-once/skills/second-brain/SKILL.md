@@ -105,7 +105,7 @@ If an app isn't ready, write and show both parts anyway, and save what can be sa
 | What the user must do | Name the folder | Approve the connection once |
 | App must be open | No | Yes, the desktop app |
 
-Use the one the user has. With neither installed, or when they ask which is better, suggest Obsidian: the pages are ordinary files that work without any app, while Anytype is due to be replaced by a new app (see its guide). Read only the guide for the chosen app. The file you write is nearly the same for both.
+Use the one the user has. With both, ask once which one; don't choose for them. With neither installed, or when they ask which is better, suggest Obsidian: the pages are ordinary files that work without any app, while Anytype is due to be replaced by a new app (see its guide). Read only the guide for the chosen app. The file you write is nearly the same for both.
 
 Moving from one to the other isn't automatic: `show` each page, remove the `id` and `base` lines, adapt it to the other app (Obsidian has no `anytype://` links), `use` the other place, and `save`. Agree on it first, and leave the old pages where they are.
 
