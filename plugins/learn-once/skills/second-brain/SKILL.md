@@ -1,6 +1,6 @@
 ---
 name: second-brain
-description: Write and keep study tutorials in the user's second brain, in Obsidian or Anytype. Short, checked explanations, sorted like their Anki decks. Use whenever the user wants to learn a topic, wants a tutorial, explanation or notes to keep, wants an article, PDF, book, YouTube video, Instagram post, code or conversation turned into notes, or mentions Obsidian, Anytype, a vault or a second brain for learning, even if they only say "write this down so I can study it". Also use to update, link or find such pages, to connect either app, to re-explain what they don't get or forget, to note what made something click, to check a page against its source, to go on ("next lesson", "continue the book"), or to save things to learn later ("add this to my list"). Use it as well when the user asks for flashcards on a topic, lesson, chapter or video, because with the flashcards skill installed they get a tutorial and cards together. Not for repairing cards, word lists, Anki settings, or software project documentation.
+description: Write and keep study tutorials in the user's second brain, in Obsidian or Anytype. Short, checked explanations. Use whenever the user wants to learn a topic, wants a tutorial, explanation or notes to keep, wants an article, PDF, book, YouTube video, Instagram post, code or conversation turned into notes, or mentions Obsidian, Anytype, a vault or a second brain for learning, even if they only say "write this down so I can study it". Also use to update, link or find such pages, to connect either app, to re-explain what they don't get or forget, to note what made something click, to check a page against its source, to go on ("next lesson", "do the Git lesson", "continue the book"), or for their to-do list ("add this to my list", "combine my list"). Use it as well when the user asks for flashcards on a topic, lesson, chapter or video, because with the flashcards skill installed they get a tutorial and cards together. Not for repairing cards, word lists, Anki settings, or software project documentation.
 compatibility: Needs Python 3 and either an Obsidian vault or the Anytype desktop app, on the same computer. Optional - poppler-utils for PDFs, whisper-ctranslate2 and ffmpeg for saved videos.
 ---
 
@@ -28,12 +28,12 @@ It says what to make, what is still waiting to be saved, what is next on the use
 
 These hold for the whole conversation:
 
-- **One lesson at a time, but a whole one.** A big subject ("teach me Java") becomes a plan on the to-do list, then its first lesson. Things the user noted for it ("include: HashMap") must be in it, but the lesson teaches the topic in general.
+- **One lesson at a time, but a whole one.** A big subject ("teach me Java") becomes a plan on the to-do list, then its first lesson. If they bring the plan ("with chapters on..."), theirs is the frame: `references/session.md`. Things the user noted for it ("include: HashMap") must be in it, but the lesson teaches the topic in general.
 - **A book or a long video: up to a point.** Do one part (about 5-10 cards, or one page, unless `status` names another size), say where you stopped, and save the place, so that "continue the book" works in any later conversation. Read `references/material.md` before you start.
 - **A link is given once.** Save every source you use with `study.py source`. If it is for later, read it now and save what it teaches with the lesson, without repeating what they have (`references/gathering.md`).
 - **Keep feedback.** "Shorter answers from now on" is a lasting wish: `study.py feedback "..." --always` (`references/checking.md`).
 - **Explain it their way.** "I don't get it" needs a different explanation, not the same one again. Note what made it clear, and start there next time (`references/explaining.md`).
-- **Save choices at once.** When the user says "only a tutorial" or "from now on both", store it with `make`, so they never have to repeat it. Lesson size and features such as reminders: `switch` (`references/session.md`).
+- **Save choices at once.** When the user says "only a tutorial" or "from now on both", store it with `study.py make tutorial 'Java'` (or `cards`, `both`; no subject means everything), so they never have to repeat it. Lesson size and features such as reminders: `switch` (`references/session.md`).
 - **Short answers.** When something stops you, say in one sentence what the user must do: "You need to open the Anytype app to continue." That sentence is the whole answer. Leave out causes, alternatives and what you will do afterwards, unless they ask. Only add what they must know: something wasn't saved, or a fact couldn't be checked.
 - **Nothing is saved before the user has seen it and agreed**, unless they told you to save it straight away.
 
@@ -113,7 +113,7 @@ Moving from one to the other isn't automatic: `show` each page, remove the `id` 
 
 1. **Know where pages go.** Run `brain.py status`. If no place is chosen, see "Choosing the app".
 2. **Look for an existing page** with `list 'SQL'` and `find 'isolation'`. Improve that page rather than adding a second one on the same topic. Then `study.py where 'IDEA' 'IDEA'` with the main ideas: if another lesson explains one, read `references/tidying.md` and link instead of repeating it.
-3. **Get the material**, all sources of the lesson before you write (a prepared lesson: `study.py lesson ID` shows its points; YouTube or Instagram: read `references/links.md` first), and work out the user's level and goal from context. If they only name a topic, use what you know and check it against good sources.
+3. **Get the material**, all sources of the lesson before you write (a prepared lesson: `study.py lesson ID` shows its points; YouTube or Instagram: read `references/links.md` first), and work out the user's level and goal from context. If they only name a topic, find and **open** one to three good sources, official documentation first, and check what you know against them. A page written from memory looks just as sure, and the user can't tell.
 4. **Read `references/writing.md` and the guide for the app in full**, unless you already did in this conversation. Then **write** the page to a file in a temporary directory. Check each fact that isn't common knowledge.
 5. **Run `save FILE`** for a preview, fix what it reports, and run it again until no errors are left. Warnings are prompts to look again.
 6. **Draft the cards** now, unless `study.py status` said only a tutorial or the `flashcards` skill isn't installed. Don't only offer them.
@@ -151,7 +151,7 @@ In your own words:
 - `subject`: the same as the Anki deck, `Java` or `SQL::Postgres`. At most two levels.
 - `topic`: the same as the Anki topic tag, `postgres::isolation`. If the flashcards skill is installed and Anki is open, its `decks` command shows the names in use. Reuse them with the exact spelling.
 - `aliases`: other names the user may search for. Optional, and only in Obsidian.
-- `sources`: one per line. Put a web address alone on its line, so that it can be clicked. Don't write a "Sources" section.
+- `sources`: only what you opened for this page, or what the user gave you, never an address from memory. If nothing could be opened, leave it out, and say on the page and to the user that it wasn't checked. One per line. Put a web address alone on its line, so that it can be clicked. Don't write a "Sources" section.
 - Link to other pages with `[[Exact title]]`. Link when the reader may need the other page, not for every word.
 
 ## Commands
@@ -173,7 +173,7 @@ Put titles, ids and links in quotes.
 
 1. Start from a fresh `show ID -o FILE`, never from an old copy.
 2. Change only the sections that need it. Keep the `id` and `base` lines: they protect what the user typed in the meantime.
-3. `save` it: preview, their yes, then `--apply`. If a corrected page makes a card wrong, say so.
+3. `save` it for a preview, show the user the new text, and wait for their yes before `--apply`. "Add an example" asks for a change; it isn't a yes to your wording. If a corrected page makes a card wrong, say so.
 
 **A topic they keep forgetting:** find it with the flashcards skill (`overview`, `find 'tag:leech'`). Several weak cards on one topic often mean it was never understood. Explain that part in a different way (`references/explaining.md`), put what worked on the page, then repair the cards.
 

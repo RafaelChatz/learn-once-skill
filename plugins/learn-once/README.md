@@ -35,9 +35,10 @@ Use your own words. These are examples:
 
 ## Your list
 
-- **Add things as you meet them:** "Add to my list: hashmap, second highest in sql, what is a CDN". Claude sorts them into lessons. What it doesn't understand goes under "Unknown" until you explain it.
+- **Add things as you meet them:** "Add to my list: hashmap, second highest in sql, what is a CDN". Claude sorts them into lessons under a main subject, so "git worktrees" goes into Git, ready for more. What it doesn't understand goes under "Unknown" until you explain it.
+- **Bring your own plan:** "Add a lesson on running a web shop, with chapters on payments, returns, taxes and others". Your chapters stay as you named them, and Claude adds a chapter only where a source shows that it's needed, marked so that you can remove it. If you had something already, in your list, cards or tutorials, it tells you instead of adding it twice.
 - **Add a link for later**, and Claude reads it right away, so the lesson is prepared even if the page disappears.
-- **Use it:** "What's on my list?", "Do Docker next", "Take Docker off the list", "Combine what belongs together", "I have 10 minutes, you choose".
+- **Use it:** "What's on my list?", "Do Docker next", "Take Docker off the list", "Combine what belongs together", "Check my list for mistakes", "I have 10 minutes, you choose".
 
 ## Your choices
 
@@ -79,7 +80,7 @@ A separate, optional add-on gets the text from a link by itself: [Learn Once Lin
 ## Is it safe?
 
 - **Nothing is deleted**, neither cards nor pages. Claude is told to show you what it will save and to ask first.
-- **Old versions are kept** when it rewords cards, changes deck options or changes a page.
+- **Old versions are kept** when it rewords cards, changes deck options or changes a page. Your list is backed up every day you use it, for the last 7 of them.
 - **Your list, choices and sources stay on your computer**, in `~/.local/share/study-skills/study.db` ([what is in it, and how to back it up](skills/flashcards/references/database.md)). What Claude reads from your notes, cards and sources is sent to Claude, like everything else in Claude Code.
 - **Online, the scripts only ask** Wiktionary, Tatoeba and a word-frequency list on GitHub, for languages. Claude also opens web pages when you send a link or it checks facts.
 

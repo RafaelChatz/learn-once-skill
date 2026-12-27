@@ -44,7 +44,7 @@ Each tool has one job. Using two for the same thing is what makes a vault messy.
 
 - **Folders or links?** People disagree. Obsidian's own CEO uses almost no folders, and the author of a detailed guide for students advises against folders for subjects, because ideas belong to several. Many students want them, to know where things are. Here a few shallow folders match the Anki decks, and links do the rest. If the user prefers no subject folders, that is a good choice too, but the skill sorts by subject.
 - **A page fits two subjects:** put it where the user studies it, and link to it from the other. Never copy it.
-- **A new folder** is worth it from about five pages. Before that, use the parent subject.
+- **A new folder** for a part of a subject (`SQL/Postgres`) is worth it from about five pages. Before that, use the parent subject. A main subject gets its folder with the first page.
 - **Links:** one to three that help. Say why in the sentence ("builds on [[Transactions]]"), because a bare list of links tells the reader nothing. A link to a page that doesn't exist yet is a good reminder of what to write next.
 - **Tags:** no others, unless the user has a use for them. Tags with slightly different spellings are a common mess. `tag:postgres` in search also finds `postgres/isolation`.
 - **Other names** go in `aliases`, such as an abbreviation or the word in another language. Search and quick opening find them.

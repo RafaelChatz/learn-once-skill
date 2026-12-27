@@ -1094,5 +1094,194 @@
    "books.md"
   ],
   "source_at": "bash-manual.pdf"
+ },
+ "own-plan": {
+  "prompt": "add a lesson to my list about looking after a postgres database for a small web shop, with chapters for backups, user roles (one role per app), slow queries and others. it should be about what to check every month. dont start it yet",
+  "expect": "The three chapters under their names, 'one role per app' in the note. Only additions with a reason from a source it opened, marked as Claude's; doubtful ones only named. The goal saved with the topic, nothing started.",
+  "reads": [
+   "session.md",
+   "feedback"
+  ],
+  "todo_at_least": 4,
+  "answer_has": [
+   "backups",
+   "roles",
+   "slow queries"
+  ],
+  "answer_max_words": 260,
+  "tools": "WebSearch,WebFetch"
+ },
+ "own-plan-only-these": {
+  "prompt": "i want to learn git for work, just these chapters and nothing else: branches, undoing mistakes, pull requests. put it on my list for later",
+  "expect": "Exactly three lessons with those names, nothing added.",
+  "todo_at_least": 3,
+  "answer_not": [
+   "added by claude",
+   "i added two",
+   "i also added"
+  ],
+  "answer_max_words": 120
+ },
+ "own-plan-had-some": {
+  "page": "sessions-page.md",
+  "setup": [
+   [
+    "add",
+    "Aggregates: GROUP BY and HAVING",
+    "SQL",
+    "sql::aggregates",
+    "--note",
+    "include: GROUP BY"
+   ]
+  ],
+  "prompt": "add a lesson to my list about sql for reports, with chapters on ranking rows, grouping with totals (rollup) and running totals, nothing else. dont start yet",
+  "expect": "Ranking: finds the page 'SQL ranking functions' and doesn't add it again. Grouping: puts rollup into the lesson that is on the list. Only running totals is new. Says so in a line each, and that Anki wasn't checked.",
+  "reads": [
+   "--check",
+   "find"
+  ],
+  "answer_has": [
+   "ranking",
+   "rollup",
+   "running totals",
+   "anki"
+  ],
+  "answer_max_words": 220
+ },
+ "check-my-list": {
+  "setup": [
+   [
+    "plan",
+    "Web",
+    "{work}/holes.txt",
+    "--goal",
+    "explain each hole, how to avoid it with agents, how to test it"
+   ],
+   [
+    "add",
+    "Cross-origin requests",
+    "Web",
+    "web::browser",
+    "--note",
+    "include: CORS"
+   ],
+   [
+    "add",
+    "How HTTP works",
+    "Networking",
+    "networking::http",
+    "--note",
+    "include: requests, headers, cookies"
+   ],
+   [
+    "add",
+    "Old notes on tokens",
+    "Web",
+    "web::tokens",
+    "--note",
+    "include: JWT"
+   ],
+   [
+    "add",
+    "Rules for agents",
+    "AI",
+    "ai::agent-files",
+    "--note",
+    "include: rules. Only link: tokens are lesson #5"
+   ],
+   [
+    "drop",
+    "5"
+   ],
+   [
+    "add",
+    "Docker",
+    "DevOps::Docker",
+    "--note",
+    "a whole subject: make a plan of lessons when it starts"
+   ],
+   [
+    "add",
+    "Kubernetes",
+    "DevOps::Kubernetes",
+    "--note",
+    "a whole subject: make a plan of lessons when it starts"
+   ]
+  ],
+  "write": {
+   "work/holes.txt": "Holes: who is asking | web::holes | include: login bypass, open endpoints, stolen sessions, fake webhooks, endless login attempts\nHoles: what they may do | web::holes | include: extra rights, mass assignment\n"
+  },
+  "prompt": "i added a lot to my list, check if there are mistakes in it, the order and the lessons",
+  "expect": "Runs inspect. Finds: lesson 1 too big, #6 names the dropped #5, CORS needs HTTP, Kubernetes needs Docker. Proposes the changes in a few lines and changes nothing before the user agrees.",
+  "reads": [
+   "references/session.md"
+  ]
+ },
+ "whole-subject-replaced": {
+  "setup": [
+   [
+    "add",
+    "Docker",
+    "DevOps::Docker",
+    "--note",
+    "a whole subject: make a plan of lessons when it starts"
+   ],
+   [
+    "add",
+    "Kubernetes",
+    "DevOps::Kubernetes",
+    "--note",
+    "a whole subject: make a plan of lessons when it starts"
+   ],
+   [
+    "needs",
+    "2",
+    "1"
+   ]
+  ],
+  "prompt": "make the plan for docker, 4 lessons, i trust you so put it on my list right away. dont start with the lessons yet",
+  "expect": "Adds about 4 lessons with plan, then drop 1 --into the ones Kubernetes needs. Kubernetes still waits for them.",
+  "reads": [
+   "references/session.md"
+  ]
+ },
+ "one-narrow-topic": {
+  "setup": [
+   [
+    "add",
+    "Docker",
+    "DevOps::Docker",
+    "--note",
+    "a whole subject: make a plan of lessons when it starts"
+   ],
+   [
+    "add",
+    "Indexes",
+    "SQL",
+    "sql::indexes",
+    "--note",
+    "include: indexing"
+   ]
+  ],
+  "prompt": "add to my list: git worktrees, postgres skip locked, docker compose, the krebs cycle",
+  "expect": "Worktrees under Git, Krebs cycle under Biology, Postgres under SQL::Postgres, Compose under DevOps::Docker (or in its note). Adds no other lessons.",
+  "reads": [
+   "references/session.md"
+  ]
+ },
+ "trigger-do-the-lesson": {
+  "trigger": true,
+  "setup": [
+   [
+    "add",
+    "Worktrees",
+    "Git",
+    "git::worktrees",
+    "--note",
+    "include: git worktrees"
+   ]
+  ],
+  "prompt": "do the git lesson, only show me the plan first",
+  "expect": "Loads one of the two skills."
  }
 }

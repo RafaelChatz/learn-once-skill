@@ -1,8 +1,8 @@
-"""Tests for study.py (what to make, and the to-do list) in a temporary folder. About two seconds.
+"""Tests for study.py (what to make, and the to-do list) in a temporary folder. About 40 seconds.
 
 Run: python3 tests/test_study.py
 """
-import os, re, shutil, sqlite3, subprocess, sys, tempfile, unittest
+import os, re, shutil, sqlite3, subprocess, sys, tempfile, time, unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -110,7 +110,7 @@ class Study(unittest.TestCase):
         self.script = second_brain
         self.good("done", 1, "tutorial")
         self.script = flashcards
-        self.assertIn("#1 Threads  [java::threads]  only cards", self.good("status", "Java"))
+        self.assertIn("#1 Threads  [java::threads]  tutorial saved, still to do: cards", self.good("status", "Java"))
         self.assertIn("Done: Threads", self.good("done", 1, "cards"))
         self.script = second_brain
         self.assertEqual(self.good("done", 1, "tutorial"), "Already done: Threads\n")
@@ -394,7 +394,7 @@ class Study(unittest.TestCase):
         file = self.dir / "data/study-skills/study.db"
         with sqlite3.connect(file) as db:
             db.executescript("DROP TABLE source; DROP TABLE used; DROP TABLE feedback; DROP TABLE idea; DROP TABLE mention; DROP TABLE need; DROP TABLE material; DROP TABLE point; DROP TABLE said; DROP TABLE clearer; DROP TABLE agreed; DROP TABLE switch;"
-                             "ALTER TABLE todo DROP COLUMN checked; ALTER TABLE todo DROP COLUMN tidied; PRAGMA user_version = 1;"
+                             "ALTER TABLE todo DROP COLUMN checked; ALTER TABLE todo DROP COLUMN tidied; ALTER TABLE todo DROP COLUMN saved; PRAGMA user_version = 1;"
                              "INSERT INTO todo (title, subject, place) VALUES ('Old lesson', 'Java', 1);")
         self.good("source", "DDIA")
         self.assertIn("Old lesson", self.good("todo"))
@@ -465,6 +465,207 @@ class Study(unittest.TestCase):
         self.bad("such as java::threads", "plan", "Java", "-", text="One | java::one\nTwo | nonsense\n")
         self.bad("empty", "plan", "Java", "-", text="\n")
         self.assertEqual(self.good("todo"), "The list is empty.\n")
+
+    def test_a_plan_is_compared_with_what_is_there(self):
+        self.good("plan", "AI", "-", text="Agent files: login rules | ai::files | include: login\nAgent files: threat map | ai::files\nAgent files: design | ai::files\n")
+        self.good("add", "Storing passwords", "Security", "security::passwords")
+        self.good("explains", 4, "password hashing")
+        self.good("done", 4)
+        self.good("drop", 3)
+        self.good("add", "Flags 1", "Geography")
+        before = self.good("todo", "--all")
+        out = self.good("plan", "Web", "-", "--check", text="Shop: login | web::shop | include: password hashing\nShop: how it should look: design | web::shop\nShop: taxes | web::shop\nShop: login page | web::shop\n")
+        first, second, third, fourth = re.split(r"\n\d\. ", out)
+        self.assertIn("on the list: #1 Agent files: login rules", first)
+        self.assertIn("finished: #4 Storing passwords", first)
+        self.assertIn("password hashing: explained in #4", first)
+        self.assertIn("dropped by the user: #3 Agent files: design", second)
+        self.assertIn("nothing like it", third)
+        self.assertIn("like lesson 1 of this plan: Shop: login", fourth)
+        self.assertNotIn("Flags", out)
+        self.assertNotIn("Not searched", out)  # neither script is there in this test
+        (self.dir / "skills/flashcards/scripts/anki.py").write_text("import sys\nsys.exit('You need to open the Anki app to continue.')")
+        (self.dir / "skills/second-brain/scripts/brain.py").write_text("import sys\nprint('Taxes in the EU  [Law, law::taxes, 2026-01-02]\\n    id: Law/Taxes in the EU.md\\n1 found' if sys.argv[1:] == ['find', 'taxe'] else '0 found')")
+        out = self.good("plan", "Web", "-", "--check", text="Shop: taxes | web::shop\nShop: delivery | web::shop\n")
+        self.assertIn("tutorials with 'taxe': 1\n       Taxes in the EU  [Law, law::taxes, 2026-01-02]\n2. Shop: delivery\n     nothing like it", out)
+        self.assertIn("Not searched: cards (You need to open the Anki app to continue.)", out)
+        self.assertEqual(self.good("todo", "--all"), before)
+        for out in (self.good("plan", "Web", "-", text="Login rules | web::shop\n"), self.good("add", "Shop: rules for the login", "Web", "web::shop")):  # also without --check
+            self.assertIn("Similar: on the list: #1 Agent files: login rules", out)
+            self.assertIn("drop ", out)
+
+    def test_the_names_a_lesson_must_include_are_searched_too(self):
+        (self.dir / "skills/flashcards/scripts/anki.py").write_text("import sys\nprint('- [1] ' + sys.argv[2])")
+        (self.dir / "skills/second-brain/scripts/brain.py").write_text("import sys\nprint(sys.argv[2] + '  [Web, web::x, 2026-01-02]')")
+        out = self.good("plan", "Web", "-", "--check", text="AI input | web::x | include: SQL injection, cross-site scripting (XSS), no more: a cause. Not this, or that\n")
+        self.assertIn('- [1] "input" OR w:ai OR "SQL injection" OR "cross-site scripting" OR w:XSS', out)  # 'ai' is also in 'Jamaica'
+        self.assertIn("tutorials with 'input' or 'SQL injection' or 'cross-site scripting' or 'XSS'", out)
+        self.assertNotIn("Not this", out)
+        self.assertIn("SQL injection", self.good("add", "Holes", "Web", "web::x", "--note", "include: SQL injection"))
+        self.assertNotIn("p. 3", self.good("plan", "Web", "-", "--source", "Book", "--check", text="Taxes | web::x | include: p. 3\n"))  # a place in the source
+
+    def test_a_lesson_that_is_half_done(self):
+        self.good("add", "Classes", "Java", "java::classes")
+        self.good("add", "Sets", "Java", "java::sets")
+        self.good("done", 1, "tutorial")
+        self.assertIn("#1 Classes  [java::classes]  tutorial saved, still to do: cards", self.good("todo"))
+        self.bad("#1 is half done: its tutorial is saved", "merge", 2, 1)
+        self.bad("waiting for: cards", "done", 1, "tutorial")
+        self.assertIn("Done: Classes", self.good("done", 1, "cards"))
+        self.assertNotIn("only cards", self.good("made"))  # both were made
+        self.assertIn("Still to do for #1 Classes: tutorial", (self.good("reopen", 1), self.good("done", 1, "cards"))[1])
+
+    def test_a_plan_takes_the_place_of_a_whole_subject(self):
+        self.good("add", "Docker", "DevOps::Docker")
+        self.good("add", "Kubernetes", "DevOps::Kubernetes", "--note", "include: pods. Only link: images are in #1, not #12")
+        self.good("needs", 2, 1)
+        self.good("use", 1, (self.good("source", "Docs", "--at", "https://docs.docker.com"), "Docs")[1])
+        self.good("plan", "DevOps::Docker", "-", text="Images | docker::images\nCompose | docker::compose\n")
+        out = self.good("drop", 1, "--into", 3, 4)
+        self.assertIn("#2 Kubernetes  after #3 Images, #4 Compose", out)
+        self.assertIn("The note of #2 Kubernetes  [DevOps::Kubernetes] still names #1", out)
+        self.assertEqual(self.good("todo", "DevOps::Docker").count("from: Docs"), 2)
+        self.assertIn("(now in #3, #4)", self.good("todo", "--all"))
+        self.assertLess(self.good("todo").index("#4 Compose"), self.good("todo").index("#2 Kubernetes"))  # in the place of Docker
+        self.assertNotIn("Docs", self.good("use", 3, "Docs", "--remove"))
+        self.bad("#3 doesn't use 'Docs'", "use", 3, "Docs", "--remove")
+        self.assertIn("Nothing has to come before #2 Kubernetes", self.good("drop", 3))
+        self.bad("other lessons that are on the list", "drop", 2, "--into", 3)
+        self.good("add", "Half", "DevOps")
+        self.good("done", 5, "cards")
+        self.bad("#5 is partly made", "drop", 5, "--into", 4)
+        self.good("drop", 5)
+        self.good("merge", 4, 2)
+        self.good("add", "Clusters", "DevOps", "--note", "Only link: #2")
+        self.good("drop", 4, "--into", 6)
+
+    def test_a_new_subject_is_named(self):
+        self.assertNotIn("New subject", self.good("add", "Docker", "DevOps::Docker"))  # the first of all
+        self.assertIn("New subject: Docker. Does it belong to DevOps::Docker?", self.good("add", "Compose", "Docker"))
+        self.assertIn("New subject: Git. The others: DevOps::Docker, Docker", self.good("add", "Worktrees", "Git", "git::worktrees"))
+        self.assertNotIn("New subject", self.good("add", "Rebase", "git", "git::rebase"))
+
+    def test_numbers_in_notes_follow_a_merge(self):
+        for t in ("One", "Two", "Three"):
+            self.good("add", t, "Web")
+        self.good("note", 3, "include: x. Only link: y is #2, z is #21")
+        self.assertIn("In the note of #3 Three  [Web]: #2 is now #1", self.good("merge", 1, 2))
+        self.assertIn("y is #1, z is #21", self.good("todo"))
+
+    def test_a_new_note_says_what_got_lost(self):
+        self.good("add", "Maps", "Java", "java::maps", "--note", "include: HashMap, tree maps (sorted). See the docs")
+        out = self.good("note", 1, "include: HashMap")
+        self.assertIn("No longer in the note: tree maps. Not meant? Put it back with: note 1 'tree maps' --also", out)
+        self.assertIn("include: HashMap, tree maps", self.good("note", 1, "tree maps", "--also"))
+        self.assertNotIn("No longer", self.good("note", 1, "include: TreeMap, tree maps, Hash Map. More"))
+        self.assertIn("include: TreeMap, tree maps, Hash Map, LinkedHashMap. More", self.good("note", 1, "LinkedHashMap", "--also"))
+        self.good("add", "Servers", "Web", "--note", "include: Deno. More")
+        self.assertIn("include: Deno, Node.js. More", self.good("note", 2, "Node.js", "--also"))
+        self.assertIn("LinkedHashMap. More. Only link: sets", self.good("note", 1, "Only link: sets. Not here", "--also"))
+        self.assertIn("no `include:` any more", self.good("note", 1, "TreeMap, tree maps, Hash Map, LinkedHashMap"))
+
+    def test_first_takes_along_what_it_needs(self):
+        for t in ("Flags", "Embeddings", "RAG", "Scaling RAG"):
+            self.good("add", t, "AI")
+        self.good("needs", 4, 3)
+        self.good("needs", 3, 2)
+        self.assertRegex(self.good("first", 4), r"Next: #2 .*\nThen: #3 .*\nThen: #4 ")
+        self.assertIn("Next: #2 Embeddings", self.good("status"))
+        self.good("drop", 1)
+        self.bad("isn't on the list any more", "first", 1)
+
+    def test_lessons_of_one_topic_are_recommended_in_order(self):
+        self.good("plan", "AI", "-", text="Files: base | ai::files\nFiles: login | ai::files\nRAG | ai::rag\n")
+        self.good("add", "Later", "AI", "ai::x")
+        self.good("needs", 4, 2)
+        out = self.good("recommend", "AI")
+        self.assertIn("#1 Files: base", out)
+        self.assertNotIn("#2 Files: login  [", out)
+
+    def test_a_goal_counts_only_for_its_topic(self):
+        self.good("plan", "AI", "-", "--goal", "what to write", text="One | ai::files\n")
+        self.good("feedback", "shorter answers", "--always")
+        out = self.good("status", "AI")
+        self.assertIn("The user always wants:\n  feedback 2: shorter answers\nOnly for lessons of that topic or subject:\n  feedback 1: Goal: what to write", out)
+        self.assertNotIn("Goal", self.good("status", "AI", "ai::gpus"))
+
+    def test_pages_that_were_looked_up_do_not_crowd_the_status(self):
+        self.good("add", "Holes", "Web", "web::x")
+        self.good("source", "OWASP", "Web", "--at", "https://owasp.org")
+        self.good("source", "A reel", "Web")
+        self.assertIn("OWASP", self.good("status", "Web").split("To do")[0])  # not used yet
+        self.good("use", 1, "OWASP")
+        self.good("use", 1, "A reel")
+        out = self.good("status", "Web")
+        self.assertNotIn("Sources in use", out)
+        self.assertIn("OWASP is at: https://owasp.org", out)
+        self.assertNotIn("A reel is at", out)
+        self.good("source", "OWASP", "--next", "page 3")
+        self.assertIn("OWASP  [Web]  goes on at: page 3", self.good("status", "Web"))
+
+    def test_inspect(self):
+        self.assertIn("nothing odd found", self.good("inspect"))
+        self.good("plan", "Web", "-", "--goal", "what it is, how to avoid it, how to test it", text="Input | web::holes | include: SQL injection, scripting (XSS), no checks\nLogin | web::holes | include: a, b; c, d. More: e, f, g\n")
+        self.good("add", "Docker", "DevOps::Docker", "--note", "a whole subject: make a plan")
+        self.good("add", "tumble", "Unknown", "--note", "unknown: perhaps #1")
+        self.good("add", "No tag", "Java")
+        self.good("add", "Login pages for shops", "Shop", "shop::x", "--note", "include: login pages. Only link: #2, #5")
+        self.good("add", "Pages for login", "Shop", "shop::y", "--note", "include: x")
+        self.good("add", "Greek words", "Greek", "greek::vocabulary", "--note", "include: " + ", ".join("abcdefghijk"))
+        self.good("drop", 5)
+        self.good("source", "Unused", "Web", "--at", "https://example.com/x")
+        before = self.good("todo", "--all")
+        out = self.good("inspect")
+        for part in ("#2 Login  [web::holes]: 4 pieces, and the goal", "whole subject", "#3 Docker", "#4 tumble  [Unknown], since", "#6 Login pages for shops  [shop::x]: #5 No tag",
+                     "#6 Login pages for shops  [shop::x]: #2 Login", "#7 Pages for login  [shop::y]\n    #6 Login pages for shops", "#8 Greek words  [greek::vocabulary]: 11 pieces", "no lesson uses:\n  Unused"):
+            self.assertIn(part, out)
+        self.assertNotIn("#1 Input  [web::holes]: ", out)
+        self.assertNotIn("Damaged", out)
+        self.good("add", "Greek words 2", "Greek", "greek::vocabulary", "--note", "include: k, words")
+        self.assertNotIn("#9 Greek words 2", self.good("inspect"))
+        self.good("drop", 9)
+        before = self.good("todo", "--all")
+        self.assertEqual(self.good("todo", "--all"), before)
+        self.assertIn("aren't made yet. Do one first", self.good("lesson", 6))
+        with sqlite3.connect(self.dir / "data/study-skills/study.db") as db:
+            db.execute("INSERT INTO used VALUES (99, 1, '')")
+        db.close()
+        self.assertIn("used: 1 rows point to a todo that isn't there", self.good("inspect"))
+
+    def test_a_backup_every_day(self):
+        self.good("add", "One", "Java")
+        folder = self.dir / "data/study-skills/backup"
+        self.assertFalse(folder.exists())  # there was nothing to keep yet
+        self.good("add", "Two", "Java")
+        copy, = folder.iterdir()
+        with sqlite3.connect(copy) as db:
+            self.assertEqual(db.execute("SELECT title FROM todo").fetchall(), [("One",)])
+        db.close()
+        for n in range(10, 20):
+            shutil.copy(copy, folder / f"study-2025-01-{n}.db")
+        copy.unlink()
+        self.good("status")
+        self.assertEqual(len(list(folder.iterdir())), 7)
+        self.assertTrue(copy.exists())
+
+    def test_a_slow_search_does_not_keep_others_away(self):
+        (self.dir / "skills/flashcards/scripts/anki.py").write_text("import time\ntime.sleep(3)")
+        self.good("add", "One", "Java")
+        slow = self.start("add", "Two", "Java")
+        time.sleep(1)
+        start = time.time()
+        self.good("status")
+        self.assertLess(time.time() - start, 1.5)
+        self.assertEqual(slow.communicate()[1], "")
+        self.assertIn("Two", self.good("todo"))
+
+    def test_the_goal_of_a_plan_is_shown_with_each_lesson(self):
+        self.bad("the same topic", "plan", "AI", "-", "--goal", "x", text="One | ai::one\nTwo | ai::two\n")
+        self.assertEqual(self.good("todo"), "The list is empty.\n")
+        self.good("plan", "AI", "-", "--goal", "what to write in each file", text="One | ai::files\nTwo | ai::files\n")
+        self.good("done", 1)
+        self.assertIn("The user always wants:\n  feedback 1: Goal: what to write in each file", self.good("status", "AI", "ai::files"))
+        self.assertNotIn("Goal", self.good("status", "Java"))
 
     def test_what_made_things_clear(self):
         note = lambda way, text, *rest: self.good("clearer", way, text, *rest)

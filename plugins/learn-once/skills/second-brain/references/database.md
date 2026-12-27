@@ -6,7 +6,7 @@ Contents: what is where · tables · looking inside · backup
 
 ## What is where
 
-One SQLite file for both skills: `~/.local/share/study-skills/study.db` (in `$XDG_DATA_HOME`, if that is set). Next to it, `drafts/` keeps finished files that couldn't be saved yet, and `material/` the pictures of sources. Cards are in Anki and tutorials in Obsidian or Anytype, not here. Nothing is sent anywhere.
+One SQLite file for both skills: `~/.local/share/study-skills/study.db` (in `$XDG_DATA_HOME`, if that is set). Next to it, `drafts/` keeps finished files that couldn't be saved yet, `material/` the pictures of sources, and `backup/` a copy of the database for each of the last 7 days it was used. Cards are in Anki and tutorials in Obsidian or Anytype, not here. Nothing is sent anywhere.
 
 **Use the commands of `study.py`, never your own SQL.** They keep the tables in step. If a command is missing for what the user wants, say so.
 
@@ -16,7 +16,7 @@ A lesson is a row in `todo`, also after it is finished. Everything else points t
 
 | Table | One row is | Columns |
 |---|---|---|
-| `todo` | A lesson | `id`, `title`, `subject` (Anki deck), `topic` (Anki tag), `note` ("include: ..."), `make` (cards, tutorial, both; empty: the saved choice counts), `draft` (file), `state` (open, done, dropped), `place` (order in the list), `added`, `finished`, `checked` (compared with its source), `tidied` (compared with other lessons) |
+| `todo` | A lesson | `id`, `title`, `subject` (Anki deck), `topic` (Anki tag), `note` ("include: ..."), `make` (cards, tutorial, both; empty: the saved choice counts), `draft` (file), `state` (open, done, dropped), `place` (order in the list), `added`, `finished`, `checked` (compared with its source), `tidied` (compared with other lessons), `saved` (cards or tutorial: this half is made, the other is still to do) |
 | `source` | A book, video, page or folder | `id`, `name`, `place` (link or file), `subject`, `next` (where to continue), `finished`, `changed` |
 | `used` | A lesson uses a source | `lesson` → `todo.id`, `source` → `source.id`, `part` (pages, minutes) |
 | `material` | The text of a source, or of one part of it | `id`, `source` → `source.id`, `part`, `text` (with `![](file)` for each picture), `key` (to recognize the same text again), `added` |
@@ -52,5 +52,7 @@ FROM point p LEFT JOIN said d ON d.point = p.id LEFT JOIN source s ON s.id = d.s
 ```
 
 ## Backup and another computer
+
+**Something went wrong in the list?** `backup/study-2026-01-31.db` is the list as it was before the first change of that day. Show the user what differs before you put anything back. For one lesson, correct it with `note` and the other commands. For everything, once they agree: keep a copy of the present `study.db`, then copy the backup over it. What was done since that morning is then gone from the list, though not from Anki or the notes app.
 
 Copy the whole folder `~/.local/share/study-skills` while no study session is running, and put it in the same place on the other computer. Links keep working; the paths of kept pictures only if your user name is the same there. For books and other files, correct the path with `source NAME --at`. Cards and tutorials have their own backup in Anki and in the notes app.

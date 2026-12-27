@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.2.1 (2026-12-27)
+
+- Bring your own lesson plan: name the chapters you want, and Claude adds what is missing if a source shows that it's needed, marked as its own.
+- Before something goes on your list, it is compared with your list, finished lessons, cards and tutorials, so that nothing is taught twice.
+- "Combine my list" starts the skills by itself again, and "do the Java lesson" with only loose notes on the list plans the subject first.
+- Tutorials name only sources that were really opened, and Claude opens some even when you only name a topic. Before, pages could list addresses from memory.
+- Changes to a page are shown before they are saved, also small ones you asked for.
+- "Check my list" looks for mistakes: old lesson numbers, a missing order, lessons that are too big, things noted twice.
+- One narrow topic, such as "git worktrees", goes under its main subject (Git) from the start, ready for more. "Do the Git lesson" starts the skills more reliably.
+- Your list is backed up every day you use it (the last 7 are kept), and a changed note says what got lost.
+- When a plan replaces a lesson such as "Docker", what had to wait for it still waits. "Do this first" takes along what the lesson needs.
+- A finished lesson with a page and cards no longer says "only cards", and a plan's goal no longer shows up at other topics.
+- Needs Python 3.9 or newer (this was always so, but it wasn't written down).
+- For contributors: `tests/all.py` runs every check, `tests/newcomer.py` plays a new user, and `tests/README.md` explains both.
+
 ## 0.2.0 (2026-12-26)
 
 - Choose the lesson size: small, normal or large.

@@ -14,7 +14,7 @@ There are two skills, `second-brain` for tutorials and `flashcards` for cards. T
 
 ## What you need
 
-- Claude Code, Git and Python 3, on the same computer as your study apps
+- Claude Code, Git and Python 3.9 or newer, on the same computer as your study apps
 - For cards: [Anki](https://apps.ankiweb.net)
 - For tutorials: [Obsidian](https://obsidian.md) **or** [Anytype](https://anytype.io) (the desktop app)
 - For PDF books: the `poppler-utils` package
@@ -37,7 +37,7 @@ To update later: `claude plugin marketplace update learn-once`, then `claude plu
 ## Set up your apps
 
 - **Anki**: open **Tools > Add-ons > Get Add-ons**, enter `2055492159` (AnkiConnect), and restart Anki. Keep Anki open while Claude adds cards.
-- **Obsidian**: create a folder in your vault, for example `Study`, and tell Claude: *"Use the Study folder in my Obsidian vault for my second brain."*
+- **Obsidian**: tell Claude: *"Use a Study folder in my Obsidian vault for my second brain."* If the folder doesn't exist yet, Claude offers to create it.
 - **Anytype**: open it and tell Claude: *"Connect my second brain to Anytype."* Then [allow access in Anytype](plugins/learn-once/skills/second-brain/README.md#connect-anytype).
 
 ## Use it
@@ -70,4 +70,4 @@ cp -r learn-once-skill/plugins/learn-once/skills/flashcards ~/.claude/skills/   
 
 ---
 
-[What changed](CHANGELOG.md) · [MIT license](LICENSE)
+[What changed](CHANGELOG.md) · [Run the tests](tests/README.md) · [MIT license](LICENSE)

@@ -7,6 +7,7 @@ Anki runs invisibly with a temporary profile, a copy of the add-on and its own p
 collection is never touched. Set ANKI_ADDON if the add-on isn't found.
 """
 import json, os, re, shutil, socket, subprocess, sys, tempfile, time, urllib.request
+from contextlib import contextmanager
 from pathlib import Path
 
 SCRIPT = os.environ.get("ANKI_SCRIPT", os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "plugins/learn-once/skills/flashcards/scripts/anki.py"))
@@ -29,28 +30,28 @@ def launch(base):
     aqt.run()
 
 
-def main():
+@contextmanager
+def throwaway_anki(tmp):
+    """Real Anki with AnkiConnect, an empty collection in the folder tmp and its own port. Gives the environment for the scripts."""
     addon = next((Path(p).expanduser() for p in ADDON if p and Path(p).expanduser().is_dir()), None)
     if not addon:
         sys.exit("AnkiConnect not found; set ANKI_ADDON to its folder.")
-    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
-        base, work = Path(tmp) / "anki", Path(tmp) / "work"
-        work.mkdir()
-        copy = base / "addons21" / "2055492159"
-        shutil.copytree(addon, copy)
-        with socket.socket() as s:
-            s.bind(("127.0.0.1", 0))
-            port = s.getsockname()[1]
-        meta_file = copy / "meta.json"
-        meta = json.loads(meta_file.read_text()) if meta_file.exists() else {}
-        meta["config"] = {**json.loads((copy / "config.json").read_text()), "webBindPort": port, "apiKey": None}
-        meta_file.write_text(json.dumps(meta))
+    base = Path(tmp) / "anki"
+    copy = base / "addons21" / "2055492159"
+    shutil.copytree(addon, copy)
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        port = s.getsockname()[1]
+    meta_file = copy / "meta.json"
+    meta = json.loads(meta_file.read_text()) if meta_file.exists() else {}
+    meta["config"] = {**json.loads((copy / "config.json").read_text()), "webBindPort": port, "apiKey": None}
+    meta_file.write_text(json.dumps(meta))
 
-        env = {k: v for k, v in os.environ.items() if k not in ("DISPLAY", "WAYLAND_DISPLAY")}
-        env.update(QT_QPA_PLATFORM="offscreen", QTWEBENGINE_DISABLE_SANDBOX="1", QTWEBENGINE_CHROMIUM_FLAGS="--disable-gpu",
-                   ANKI_SINGLE_INSTANCE_KEY=f"flashcards-test-{os.getpid()}", XDG_DATA_HOME=str(Path(tmp) / "xdg"),
-                   PYTHONDONTWRITEBYTECODE="1", ANKI_CONNECT_URL=f"http://127.0.0.1:{port}")
-        log = open(work / "anki.log", "w+")
+    env = {k: v for k, v in os.environ.items() if k not in ("DISPLAY", "WAYLAND_DISPLAY")}
+    env.update(QT_QPA_PLATFORM="offscreen", QTWEBENGINE_DISABLE_SANDBOX="1", QTWEBENGINE_CHROMIUM_FLAGS="--disable-gpu",
+               ANKI_SINGLE_INSTANCE_KEY=f"flashcards-test-{port}", XDG_DATA_HOME=str(Path(tmp) / "xdg"),
+               PYTHONDONTWRITEBYTECODE="1", ANKI_CONNECT_URL=f"http://127.0.0.1:{port}")
+    with open(base / "anki.log", "w+") as log:
         anki = subprocess.Popen([sys.executable, __file__, "launch", str(base)], env=env, stdout=log, stderr=log)
         try:
             for _ in range(80):
@@ -63,17 +64,26 @@ def main():
                     time.sleep(0.5)
             else:
                 anki.kill()
+                anki.wait()
             if anki.poll() is not None:
                 log.seek(0)
                 sys.exit("Anki did not start:\n" + log.read()[-2000:])
             time.sleep(1)
-            check(env, work)
+            yield env
         finally:
             anki.terminate()
             try:
                 anki.wait(10)
             except subprocess.TimeoutExpired:
                 anki.kill()
+
+
+def main():
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+        work = Path(tmp) / "work"
+        work.mkdir()
+        with throwaway_anki(tmp) as env:
+            check(env, work)
 
 
 def check(env, work):

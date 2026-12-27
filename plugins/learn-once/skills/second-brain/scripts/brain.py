@@ -231,7 +231,9 @@ def review(note, titles, place):
     if "## check yourself" not in [h.strip().lower() for h in heads]:
         warnings.append('no "## Check yourself" section')
     if not note.sources:
-        warnings.append("no sources")
+        warnings.append("no sources: say on the page and to the user that it wasn't checked against one")
+    elif any(s.startswith("http") for s in note.sources):
+        warnings.append("sources: keep only the ones you opened for this page or got from the user")
     words = len(re.sub(r"```.*?```", "", note.body, flags=re.S).split())
     if words > 1500:
         warnings.append(f"{words} words is long for one sitting; consider two pages")

@@ -1,7 +1,7 @@
 """A throwaway Anytype for tests: the engine of the installed app, with its own empty home folder,
 its own ports, a new account and no network. The user's Anytype and its data are never touched.
 """
-import json, os, socket, subprocess, sys, tempfile, threading, time, urllib.request
+import os, socket, subprocess, sys, tempfile, threading, time, urllib.request
 from pathlib import Path
 
 ENGINE = os.environ.get("ANYTYPE_ENGINE", "/opt/Anytype/resources/app.asar.unpacked/dist/anytypeHelper")

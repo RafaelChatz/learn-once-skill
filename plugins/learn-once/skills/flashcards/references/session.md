@@ -25,16 +25,58 @@ The same file is in the `flashcards` and `second-brain` skills, and both use one
 "Java flashcards" is a whole course. Making everything at once means mistakes nobody checks and hundreds of cards on one day. A language has its own way of planning: `references/language-course.md`. If a request needs more than one tutorial or about 10 cards, split it:
 
 1. Need their level and goal, and don't know them? Ask that one question.
-2. See what exists already, and what they noted: `todo 'Java' --all`, Anki's `overview 'Java'`, the tutorials' `list 'Java'`. Leave out what is covered.
+2. See what exists already, and what they noted: `todo 'Java' --all`, Anki's `overview 'Java'`, the tutorials' `list 'Java'`. When the plan is written, check it as in "What is there already" below.
 3. Make a plan of 5-12 lessons in learning order, each one topic: a tutorial, 5-10 cards, or both. For something bigger, plan the first part only. For a book, a video or a playlist, follow `references/material.md`: it also saves where to continue.
 4. Put it on the list with `plan`, show the titles, and start with the first lesson. If there is nothing to explain (flags, capitals, words), add `--make cards`, or the list keeps waiting for tutorials.
 5. **One lesson per turn.** Finish it, wait for their yes, save, mark it `done`, and name the next. Go on when they say so. If they ask for everything at once, say in one line why one at a time is better. If they insist, still check and save lesson by lesson.
+
+## The user brings their own plan
+
+"A lesson on X, with chapters on A, B and C, and others." They give the frame, you fill it in. The more they fixed, the less you decide.
+
+1. **What they named stays**: every chapter, under their name for it, with their details in its note (`include: ...`). Don't rename one or drop it silently. Their order stays too, unless one can't be understood without a later one; then say what you moved and why.
+2. **"And others" is room, not an order to fill it.** Look for what is missing, and check each idea before it goes on the list. Open one to three good sources on the goal, official ones first; what comes to mind from memory often sounds right and isn't. Keep a chapter only if all three are true:
+   - a source you opened, or one of their own chapters, shows that the goal needs it;
+   - no other chapter covers it; otherwise it goes into that one's note;
+   - you can say in one sentence what the user would do wrong without it.
+
+   Adding one, or none, is a good result. Start its note with `added by Claude:` and that reason, and link the source with `use`. Save what the opened sources say about each chapter now, as points (`points ID FILE --source`, `gathering.md`); with only a link, everything has to be read and checked again when the lesson is made. Doubtful ones aren't added: name them in one line and let the user decide. If they say "only these", add nothing. Without "and others", mention a real gap instead of filling it.
+3. **Each chapter becomes a lesson of its own**, also when they said "a lesson with chapters": one page covers one topic. Give all of them the same topic and a shared start of the title ("Agent files: login rules"), so that they stay together. Only chapters that really are a few lines each stay together in one lesson, in its note. How many fit depends on the goal: "explain it, how to avoid it, how to test it" makes three cards or more of each piece, so 3 pieces fill a lesson. Where a common base is missing, the first lesson is a short overview that says how the chapters fit together.
+4. **Look for what is there already**, as described below. People forget what they noted or learned, and suggest it again.
+5. **Put it on the list** with `plan 'AI' lessons.txt --goal 'what to write in each file, not theory'`. The goal is then shown at every chapter, also in a new conversation. Show the plan with yours marked, and in one line each what you left out or changed because it was there. Start only if they asked for that. They can change it at any time: `note`, `add`, `drop`.
+
+When a chapter's turn comes, teach it as in "Starting one": their details must be in it, the rest is up to you.
+
+## What is there already
+
+Before any plan goes on the list, theirs or yours, so that nothing is taught twice:
+
+1. `plan 'AI' lessons.txt --check` compares each lesson with all others (on the list, finished, dropped, ideas explained elsewhere, the plan with itself), and searches the cards and tutorials for its main words. It adds nothing. (`add` and `plan` without `--check` say it too, but only after adding.)
+2. It searches for the words in the titles and the names after `include:`, so put the names there, separated by commas, and explanations after a full stop. Would the user have used another word back then ("sign-in" for login)? Search for that too: `anki.py find`, `brain.py find`.
+3. Similar isn't the same. Open what looks close (`show`) and decide:
+
+| What you find | Do |
+|---|---|
+| The same lesson, still on the list | No second one. Put what is new into its note. If the whole plan is there, show it and ask what should change |
+| Finished, or a page or cards exist | Leave it out, and say where it is: "Login: a page and 8 cards since 12 December". Offer to go deeper or to repeat it. A lesson that improves the page says so in its note, or a second page gets written |
+| Partly covered | The lesson teaches only the rest. Write that in its note: `new here: two-factor login; link to #26 for passwords` |
+| Dropped by the user before | Say so, and ask once whether they want it after all |
+| Two lessons of the plan share an idea | It goes where the user would look for it. The other's note says `only link: ...` |
+| Only a word in common | Two things. Leave both |
+
+"Not searched" means that an app is closed or no place for tutorials is chosen. Don't let it hold up the list. Tell the user in one line, and check it before the first lesson of the plan.
 
 ## Loose things the user noted
 
 Users jot down what they run into: "hashmap", "second highest in SQL", a new word. These are **pieces of a lesson, not lessons**. Making only the piece leaves the user with a fact and nothing around it.
 
-**Putting them on the list.** Group what belongs together, name the lesson after its topic, and put the pieces in the note: `add 'Collections: maps' 'Java' 'java::collections' --note 'include: HashMap'`. If an open lesson already covers it, add the piece to that lesson with `note` (it replaces the note, so repeat the old pieces). Show the sorted list afterwards. For words alone nothing is looked up yet; if they want the lessons prepared too ("get everything ready"), use good sources of your own as `gathering.md` says, 2-3 lessons at a time.
+**Putting them on the list.** Group what belongs together, name the lesson after its topic, and put the pieces in the note: `add 'Collections: maps' 'Java' 'java::collections' --note 'include: HashMap'`. If an open lesson already covers it, add the piece to that lesson: `note 18 'TreeMap' --also`. Without `--also` the note is replaced. Use `add` for loose things; `plan` is for lessons that follow each other. Show the sorted list afterwards. For words alone nothing is looked up yet; if they want the lessons prepared too ("get everything ready"), use good sources of your own as `gathering.md` says, 2-3 lessons at a time.
+
+**One narrow thing, such as "git worktrees"?** It goes under the main subject the user would study it in, also when it's the only thing there: `add 'Worktrees' 'Git' 'git::worktrees'`. The next Git topic then finds its place, and nothing has to be moved.
+
+- Look at the subjects on the list and the decks first. One that fits is used as it is spelled there: `DevOps::Docker`, no new `Docker`. A part of a known subject goes below it: Postgres into `SQL::Postgres`.
+- The subject is never the narrow thing itself: not `Git worktrees`, not `Krebs cycle` (that is `Biology`). Test: would other lessons fit in it?
+- Add only what they named. A new subject gets its other lessons when the user asks for the subject as a whole ("do the Git lesson"); then the narrow lesson takes its place in that plan.
 
 **Words of a language** aren't sorted by theme. Each language has one open lesson, `Greek words` (`greek::vocabulary`), and every new word goes into its note. Full at about 10? Start `Greek words 2`. The lesson is about what the words mean. With fewer than 5 noted words, fill it up with other useful ones of the same level, and say which ones you added. Grammar still gets lessons by topic.
 
@@ -47,13 +89,15 @@ Users jot down what they run into: "hashmap", "second highest in SQL", a new wor
 
 A shorter list isn't the goal, so when in doubt leave them apart. If they asked for it, just do it and show in a few lines what went where: the old lessons stay in `todo --all`, and `reopen` brings one back. Otherwise propose it.
 
-**What builds on what.** When you add or plan lessons, note real prerequisites, also between subjects: `needs 42 41` (Kubernetes after Docker). Only where the later lesson can't be understood without the earlier one. "It would be nice first" doesn't count, or half the list gets blocked. Lessons of one plan are in order already.
+**What builds on what.** When you add or plan lessons, note real prerequisites, also between subjects: `needs 42 41` (Kubernetes after Docker). Only where the later lesson can't be understood without the earlier one. "It would be nice first" doesn't count, or half the list gets blocked. Look at the whole list for this, not only at the new lessons: CORS can't be understood without HTTP, which is under another subject. Lessons of one topic are in order already.
+
+**Links between lessons.** "Only link: webhooks are in lesson #36" says who explains what, not what comes first. If #36 has to be known, also use `needs`. If it isn't made yet when you write the lesson, one sentence explains the thing, and the link comes later.
 
 **Starting one.** How much to teach depends on what the user names:
 
 | The user says | Do |
 |---|---|
-| The subject: "do the Java lesson", "start Java" | Start the subject in general. If there is no real plan yet, only loose pieces, make one as above, from the beginning for their level. Give every piece its place: `include: HashMap` in the note of the lesson where it belongs. Then `drop` the loose items that the plan replaces, and start with lesson 1, even if none of the pieces is in it. Say in one line where they come. |
+| The subject: "do the Java lesson", "start Java" | Start the subject in general. If there is no real plan yet, only loose pieces, make one as above, from the beginning for their level. Give every piece its place: `include: HashMap` in the note of the lesson where it belongs. Then drop the loose items that the plan replaces with `drop 41 --into 85 86`: what they hold goes along, and what had to wait for Docker (Kubernetes) now waits for these lessons. They also take its place in the list. The same for a lesson that is too big: `add` its parts, then `drop` it `--into` them. Start with lesson 1, even if none of the pieces is in it. Say in one line where they come. |
 | A topic: "the Java exceptions lesson" | Teach the topic as if they had noted nothing: what it is, why it exists, how it is used, the usual mistakes. The pieces are part of it. Too much for one lesson? Split it, and start with the first. |
 | Only the piece: "just HashMap", "only that question" | Only that |
 
@@ -73,6 +117,19 @@ When they don't name a lesson and ask what you recommend, or say "you choose" or
 
 If they mention a goal ("I have a backend interview in March"), keep it with `feedback "Goal: ..." --always`, and let it lead. "Next" and "continue" are something else: they go on with the subject you are on, without a recommendation.
 
+## Checking the whole list
+
+When the user asks whether their list or plan is right, after they added a lot at once (about 10), and before you start on a plan that has waited for months.
+
+1. `inspect` (or `inspect 'AI'`) finds what a script can see: notes that name dropped lessons, links to lessons that aren't made yet, lessons that are too big, things that look alike, what is unclear, damage. It changes nothing, and not everything it shows is wrong.
+2. Then read the list yourself, for what it can't see:
+   - **Order**: could the user follow this lesson with only the ones before it? Look across subjects.
+   - **Size**: pieces times what the goal asks about each. A wish such as "a healthy brain, reaching goals, being a better person" is several lessons.
+   - **Place**: is it where the user would look for it? Does one topic lie under two subjects?
+   - **Purpose**: does the lesson do what they asked for, or only name the thing? Is every piece they named still there?
+   - **Truth**: claims in the notes that nobody checked, or that get old.
+3. Show the mistakes and what you would do about each, in a few lines. Change the list after they agree; it is their plan.
+
 ## The to-do list
 
 ```bash
@@ -80,14 +137,16 @@ python3 "<skill-dir>/scripts/study.py" status 'Java' 'java::threads'        # wh
 python3 "<skill-dir>/scripts/study.py" make cards 'Java' 'java::threads'    # or: tutorial, both; without names for everything
 python3 "<skill-dir>/scripts/study.py" todo 'Java'                          # the list; --all also shows what is done
 python3 "<skill-dir>/scripts/study.py" add 'Virtual threads' 'Java' 'java::threads' --source 'Loom talk' --at 'https://...'   # with a link; material.md
-python3 "<skill-dir>/scripts/study.py" plan 'Java' lessons.txt              # one per line: Title | java::topic | note
-python3 "<skill-dir>/scripts/study.py" note 3 'include: HashMap, TreeMap'    # replaces the note; --title 'Maps' also renames it
+python3 "<skill-dir>/scripts/study.py" plan 'Java' lessons.txt              # one per line: Title | java::topic | note; --check adds nothing and shows what is there already
+python3 "<skill-dir>/scripts/study.py" note 3 'include: HashMap, TreeMap'    # replaces the note; --title 'Maps' also renames it, --also adds to it
 python3 "<skill-dir>/scripts/study.py" merge 3 7 --title 'Maps and sets'     # 7 goes into 3, nothing is lost
 python3 "<skill-dir>/scripts/study.py" recommend                          # what to do next, and why; or: recommend 'Java'
 python3 "<skill-dir>/scripts/study.py" needs 42 41                        # 42 comes after 41; --remove takes it back
 python3 "<skill-dir>/scripts/study.py" done 3                               # `done 3 tutorial`: the cards are still to do
 python3 "<skill-dir>/scripts/study.py" draft 3 cards.json                   # keeps a finished file that can't be saved yet
-python3 "<skill-dir>/scripts/study.py" first 3                              # do it next; also: drop 3, reopen 3
+python3 "<skill-dir>/scripts/study.py" first 3                              # do it next, after what it needs; also: drop 3, reopen 3
+python3 "<skill-dir>/scripts/study.py" drop 41 --into 85 86                 # these lessons replace it and take its place; nothing is lost
+python3 "<skill-dir>/scripts/study.py" inspect                             # looks for mistakes in the list; changes nothing
 ```
 
 A link or a file for later is more than a title: read it now and save what it teaches with the lesson (`gathering.md`). In the list, "prepared: 8 points" means that is done; start such a lesson with `lesson ID`.
@@ -98,7 +157,9 @@ Put something on it when:
 - they asked for more than fits in one lesson, or you agreed on something and didn't get to it.
 - something is written but can't be saved, for example because Anki is closed. Keep the file: `draft ID cards.json`, or `add 'Threads: cards' 'Java' 'java::threads' --make cards --draft cards.json`. Tell them, and save it the next time the app is open. `status` shows what is waiting. Save that before you start a new lesson, so that drafts don't pile up. Cards the user has seen aren't shown again unless they ask.
 
-**Each skill marks its own part**, right after saving: `done 3 tutorial` when the page is saved, `done 3 cards` when the cards are in Anki. The lesson leaves the list when both are done. If only one was wanted, that one finishes it. "only cards" next to a lesson means that only the cards are left to do.
+**Each skill marks its own part**, right after saving: `done 3 tutorial` when the page is saved, `done 3 cards` when the cards are in Anki. The lesson leaves the list when both are done. If only one was wanted, that one finishes it.
+
+"tutorial saved, still to do: cards" next to a lesson means that this half is left.
 
 "Next", "continue" and "go on" mean the first item of the subject you are on. Don't put your own ideas on the list; mention them, and add them if the user likes them. Things to change in the skills themselves aren't for this list.
 

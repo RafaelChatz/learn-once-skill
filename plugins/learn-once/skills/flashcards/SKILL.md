@@ -1,6 +1,6 @@
 ---
 name: flashcards
-description: Write effective Anki flashcards, add them to Anki, and review or repair existing ones, for languages (especially Spanish), programming, science, medicine, history and other subjects. Use for every request for flashcards, Anki cards, a deck or spaced repetition, even one that looks easy to answer directly, because the skill knows the user's choices and checks the cards. Use whenever the user wants to remember or be quizzed later on something (an article, PDF, book, YouTube video, Instagram post, notes, code, a fixed bug, vocabulary), even if they never say "flashcard". Also use when cards keep being forgotten, when reviews pile up, to see progress, to change Anki settings, to check earlier cards against their source, to go on ("next lesson", "continue the book"), or to save things to learn later ("add this to my list"). Use as well when they want to learn a topic or ask for a tutorial, because with the second-brain skill they get both. Not for throwaway quizzes in the chat or for building flashcard software.
+description: Write good Anki flashcards, add them to Anki, and review or repair existing ones, for languages (especially Spanish), programming, science, history and other subjects. Use for every request for flashcards, Anki cards, a deck or spaced repetition, even one that looks easy to answer directly, because the skill knows the user's choices and checks the cards. Use whenever the user wants to remember or be quizzed later on something (an article, PDF, book, YouTube video, Instagram post, notes, code, a fixed bug, vocabulary), even if they never say "flashcard". Also use when cards keep being forgotten, when reviews pile up, to see progress, to change Anki settings, to check cards against their source, to go on ("next lesson", "do the Git lesson", "continue the book"), or for their to-do list ("add this to my list", "combine my list"). Use as well when they want to learn a topic or ask for a tutorial, because with the second-brain skill they get both. Not for quick quizzes in the chat or building flashcard software.
 compatibility: Needs Python 3 and the Anki desktop app with the AnkiConnect add-on, on the same computer. Optional - poppler-utils for PDFs, whisper-ctranslate2 and ffmpeg for saved videos.
 ---
 
@@ -26,12 +26,12 @@ It says what to make, what is still waiting to be saved, what is next on the use
 
 These hold for the whole conversation:
 
-- **One lesson at a time, but a whole one.** A big subject ("Java flashcards") becomes a plan on the to-do list, then its first lesson. Things the user noted for it ("include: HashMap") must be in it, but the lesson teaches the topic in general.
+- **One lesson at a time, but a whole one.** A big subject ("Java flashcards") becomes a plan on the to-do list, then its first lesson. If they bring the plan ("with chapters on..."), theirs is the frame: `references/session.md`. Things the user noted for it ("include: HashMap") must be in it, but the lesson teaches the topic in general.
 - **A book or a long video: up to a point.** Do one part (about 5-10 cards, or one page, unless `status` names another size), say where you stopped, and save the place, so that "continue the book" works in any later conversation. Read `references/material.md` before you start.
 - **A link is given once.** Save every source you use with `study.py source`. If it is for later, read it now and save what it teaches with the lesson, without repeating what they have (`references/gathering.md`).
 - **Keep feedback.** "Shorter answers from now on" is a lasting wish: `study.py feedback "..." --always` (`references/checking.md`).
 - **Explain it their way.** "I don't get it" needs a different explanation, not the same one again. Note what made it clear, and start there next time (`references/explaining.md`).
-- **Save choices at once.** When the user says "only flashcards" or "from now on both", store it with `make`, so they never have to repeat it. Lesson size and features such as reminders: `switch` (`references/session.md`).
+- **Save choices at once.** When the user says "only flashcards" or "from now on both", store it: `study.py make cards 'Java'` (or `both`; no subject means everything). Lesson size and features such as reminders: `switch` (`references/session.md`).
 - **Short answers.** When something stops you, say in one sentence what the user must do: "You need to open the Anki app to continue." That sentence is the whole answer: no causes or alternatives, unless they ask. Only add what they must know: something wasn't saved or checked. If they say Anki is open, it is the add-on (`references/answers.md`).
 - **Nothing goes into Anki before the user has seen it and agreed**, unless they told you to add it straight away.
 
@@ -64,7 +64,7 @@ Always read the subject guide; the others when their case comes up.
 
 ## Making cards
 
-1. **Get the material.** Read the file, link, video, code or conversation, all sources before drafting. YouTube, Instagram: `references/links.md` first. A prepared lesson: `study.py lesson ID` shows its points. If the user only names a topic, use what you know and look up anything you are unsure of. Work out their level and goal from context; ask only if it would change the cards.
+1. **Get the material.** Read the file, link, video, code or conversation, all sources before drafting. YouTube, Instagram: `references/links.md` first. A prepared lesson: `study.py lesson ID` shows its points. If the user only names a topic, use what you know and look up anything you are unsure of. Ask for their level or goal only if it would change the cards.
 2. **Make sure it is understood.** What isn't understood rarely lasts. If the user seems lost, explain first.
 3. **Choose what deserves a card.** A useful test: is remembering this worth ten minutes of the user's life? Keep what they will need without looking it up, what explains many other things, and what surprised them or cost them time. Drop what they know and what a quick search answers. An article usually gives 5-10 cards, a fixed bug 1-3. Follow the user if they ask for a set number or full exam coverage.
 4. **See what exists**: `decks` for the names in use, `find` for cards on the same topic, and `study.py where 'IDEA' 'IDEA'` for the main ideas. If another lesson explains one, read `references/tidying.md`: link instead of repeating it.
@@ -124,7 +124,7 @@ Always read the subject guide; the others when their case comes up.
 
 **Make it concrete and personal**: real examples, small numbers, images, the user's own experience. Use a mnemonic only for stubborn arbitrary facts, and put it in `extra`.
 
-**Be correct.** Repetition makes errors permanent. Check facts against the source. Give contested claims an owner ("According to X, ...") and put a version or date on facts that change ("As of Postgres 17, ...").
+**Be correct.** Repetition makes errors permanent. Check facts against the source, and name only sources you opened. Give contested claims an owner ("According to X, ...") and put a version or date on facts that change ("As of Postgres 17, ...").
 
 Write in the language the user is learning in, usually that of the material.
 

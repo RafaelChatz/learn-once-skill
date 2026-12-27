@@ -3,7 +3,7 @@
 
 `post` needs yt-dlp, `account` needs instaloader. Installs and downloads no programs itself, and never uses the user's account.
 """
-import argparse, datetime, ipaddress, json, os, re, shutil, socket, subprocess, sys, tempfile, urllib.request
+import argparse, datetime, ipaddress, json, re, shutil, socket, subprocess, sys, tempfile, urllib.request
 from pathlib import Path
 from urllib.parse import urlparse
 

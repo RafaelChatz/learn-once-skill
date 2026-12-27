@@ -69,6 +69,8 @@ These are examples. Fit them to the case, and handle others in the same way.
 | Lesson size changed | Smaller lessons from now on: about 3-5 cards or a short page. |
 | One time only | OK, only flashcards this time. |
 | Saved for later | On your list: Docker basics. |
+| Their own plan saved | On your list: 6 chapters, the 4 you named and 2 I added (marked, with the reason). Tell me what to change. |
+| Their plan has something they had | Login is on your list already (#55), so I added your new point there instead of a second lesson. |
 | Already on the list | That's already on your list. |
 | "What's on my list?" | The list, without comments. |
 | "What should I do next?" | I'd do Docker: Kubernetes builds on it. Or Greek words, if you have less time. Start with Docker? |

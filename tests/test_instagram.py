@@ -3,7 +3,7 @@
 Run: python3 tests/test_instagram.py
 The shape of the data comes from the real code of yt-dlp 2026.12.12 and Instaloader 4.16.1. Real links weren't tried: Instagram is blocked on this computer.
 """
-import json, os, re, subprocess, sys, tempfile, unittest
+import json, os, subprocess, sys, tempfile, unittest
 from pathlib import Path
 
 SCRIPT = os.environ.get("INSTAGRAM_SCRIPT", os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "plugins/learn-once-links/skills/study-links/scripts/instagram.py"))

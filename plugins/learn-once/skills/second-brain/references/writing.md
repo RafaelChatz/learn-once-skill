@@ -27,7 +27,7 @@ Use the ones the topic needs, in this order. Only the first, an example, "Check 
 - **Short paragraphs**, one idea each. Cut history, filler and everything true of any topic.
 - **Explain it the user's way.** `study.py status` shows what made things clear before and what was agreed (`explaining.md`).
 - **Match the level.** Beginners need full steps; an advanced user needs the exceptions and the reasons.
-- **Be exact.** Check facts at the source, give versions ("As of Postgres 18"), and mark what you couldn't check. Run code before you put it on a page, if it can be run safely.
+- **Be exact.** Check facts at a source you open now, not one you remember, give versions ("As of Postgres 18"), and mark what you couldn't check. Run code before you put it on a page, if it can be run safely. That includes what you say next to it: "`LIKE 'abc%'` can use this index" is true in one database and false in another, so try it in the one the example uses.
 
 More than about 900 words usually means two topics. Split it and link the pages.
 

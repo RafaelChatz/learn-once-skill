@@ -12,10 +12,7 @@ Each page covers one topic, with a worked example, a few questions to test yours
 
 Obsidian notes are ordinary files, so there is no key and nothing to install in Obsidian.
 
-1. Create a folder in your vault, for example `Study`.
-2. Tell Claude: *"Use the Study folder in my Obsidian vault for my second brain."*
-
-Obsidian doesn't have to be open.
+Tell Claude: *"Use a Study folder in my Obsidian vault for my second brain."* If the folder doesn't exist yet, Claude offers to create it. Obsidian doesn't have to be open.
 
 One setting to turn on: **Settings → Files and links → Automatically update internal links**. Then links keep working when you rename or move a page.
 

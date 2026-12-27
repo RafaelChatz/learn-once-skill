@@ -14,7 +14,7 @@ Three separate tools; keep their jobs apart:
 
 Opening a deck brings up everything below it and nothing beside it: `SQL` includes `SQL::Postgres`, and opening `SQL::Postgres` shows Postgres alone.
 
-- **Top-level deck = a subject the user sits down to study**: `Spanish`, `Java`, `SQL`, `React`, `Linux`.
+- **Top-level deck = a subject the user sits down to study**: `Spanish`, `Java`, `SQL`, `React`, `Linux`. It may start with a single topic: Git worktrees go into `Git`, so that the next Git topic finds its place.
 - **Subdeck = a part of that subject**, when it has enough cards or could be studied alone: `SQL::SQLite`, `Java::Quarkus`, `Java::Hibernate`. Test: when studying the parent, would this card be welcome? If not, it isn't a subdeck. Don't make one for a handful of cards.
 - **A card lives in one deck only.** When it could fit two, ask which subject the *answer* teaches. An N+1 problem caused by a Hibernate setting → `Java::Hibernate`; the index that makes the query fast → `SQL`. Tag it with the other subject.
 - **Fronts still name their subject** ("Postgres: ..."), since cards from sibling subdecks appear together.

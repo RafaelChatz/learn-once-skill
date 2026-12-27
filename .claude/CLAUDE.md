@@ -30,7 +30,7 @@ From the official guides ([best practices](https://platform.claude.com/docs/en/a
 
 ## Tests
 
-Run them from this folder, at the same time to save time. They use throwaway data and never the user's own.
+`python3 tests/all.py` runs everything that needs no app, about 40 seconds; `--real` adds the real Anki and Anytype. Run it before every push. `tests/README.md` has what is needed, the last results and the known gaps: update it with a release. The tests use throwaway data and never the user's own. One at a time:
 
 | Test | When |
 |---|---|
@@ -43,13 +43,15 @@ Run them from this folder, at the same time to save time. They use throwaway dat
 | `tests/look_in_obsidian.sh FILE`, `python3 tests/look_in_anytype.py FILE` | How a page looks in the app, for example `tests/drafts/isolation-levels.md` |
 | `claude plugin validate --strict FOLDER`, for `.` and each folder in `plugins/` | The plugin files or a skill's header changed |
 
-`tests/trials/` holds example requests. `python3 tests/trials/try.py` lists them, and `try.py NAME` tries one in a fresh Claude session. Each uses up the user's limit, so run only the few that a change affects. Set `CLAUDE_CONFIG_DIR` in anything that runs `switch offers`, or it changes the real `~/.claude/CLAUDE.md`. `tests/samples/` has source texts with notes on what good cards look like, and `tests/drafts/` what was made from them.
+`tests/newcomer.py` plays a new user: whole conversations with the real Claude, a real empty Anki and an empty vault, and a look at what was saved. Run it when a `SKILL.md` or the way of saving changed, and read the answers: they show what no check does.
+
+`tests/trials/` holds single example requests. `python3 tests/trials/try.py` lists them, and `try.py NAME` tries one in a fresh Claude session. Each uses up the user's limit, so run only the few that a change affects. Set `CLAUDE_CONFIG_DIR` in anything that runs `switch offers`, or it changes the real `~/.claude/CLAUDE.md`. `tests/samples/` has source texts with notes on what good cards look like, and `tests/drafts/` what was made from them.
 
 ## With every change
 
 1. Update the READMEs in the same commit when the change affects them. The one at the top says what a new user needs to start (apps, install, set up, a few examples), the one of each plugin how to use it, the ones in the skills only what is special to that skill. Nothing twice, and short: what the user needs to know or do, not how it works inside.
 2. Read `SKILL.md` and the changed guide once more for contradictions between files.
-3. A release needs a higher `version` in the `.claude-plugin/plugin.json` of the plugin that changed, and a line in `CHANGELOG.md`, or users keep the old copy.
+3. A release needs a higher `version` in the `.claude-plugin/plugin.json` of the plugin that changed, and a line in `CHANGELOG.md`, or users keep the old copy. Don't raise it for every change: collect changes in `CHANGELOG.md` under "Not released yet", and release when the user says so. Fixes and small additions raise the last number (0.2.1), only something big the middle one (0.3.0).
 
 ## What was learned about Obsidian (1.16.2)
 

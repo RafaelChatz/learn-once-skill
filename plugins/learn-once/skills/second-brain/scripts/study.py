@@ -3,8 +3,9 @@
 
 The flashcards and second-brain skills share this file and one SQLite database. Nothing is ever deleted from the list.
 """
-import argparse, datetime, hashlib, math, os, re, shutil, sqlite3, sys, unicodedata
+import argparse, datetime, hashlib, math, os, re, shutil, sqlite3, subprocess, sys, unicodedata
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
@@ -38,6 +39,8 @@ CREATE TABLE point (id INTEGER PRIMARY KEY, lesson INTEGER NOT NULL, text TEXT N
 CREATE TABLE said (point INTEGER NOT NULL, source INTEGER NOT NULL, part TEXT NOT NULL DEFAULT '', differs TEXT NOT NULL DEFAULT '', PRIMARY KEY (point, source))
 """
 PICTURES = (".png", ".jpg", ".jpeg", ".webp", ".gif")
+BACKUPS = 7  # days
+MANY = 5  # pieces in one lesson before `inspect` calls it big; 3 when each piece needs several cards, as with a goal
 ALIKE = 0.3  # how much two points must share before they are shown as possibly the same
 CLEARER = """
 CREATE TABLE clearer (id INTEGER PRIMARY KEY, way TEXT NOT NULL, text TEXT NOT NULL, subject TEXT NOT NULL DEFAULT '' COLLATE NOCASE,
@@ -49,6 +52,7 @@ WAYS = {"example-first": "an example before the rule", "rule-first": "the rule b
         "steps": "small steps, none skipped", "short": "a short summary", "deeper": "more detail and reasons", "table": "a table or side-by-side comparison",
         "picture": "a picture or diagram", "try": "something to try or work out"}
 ASK_AFTER = 3  # how often a way must have helped, in at least two topics, before the user is asked about it
+HALVES = "ALTER TABLE todo ADD COLUMN saved TEXT NOT NULL DEFAULT ''"  # cards or tutorial: this half is made already
 SWITCHES = "CREATE TABLE switch (name TEXT PRIMARY KEY, value TEXT NOT NULL, changed TEXT)"
 FEATURES = {  # name: what it does, and what to do instead when it is off
     "explaining": ("remember which explanations work for the user", "note nothing about how things are explained, and don't ask about it"),
@@ -64,7 +68,7 @@ SIZES = {  # how much the user wants in one go
     "large": "two parts in one go, worked out one after the other; together about 10-20 cards or two pages",
 }
 OFFERS = ("<!-- study skills: offers -->", "<!-- study skills: end -->")
-STEPS = [TABLES, SOURCES, IDEAS, NEEDS, POINTS, CLEARER, SWITCHES]  # a database made by an older version gets the steps it is missing
+STEPS = [TABLES, SOURCES, IDEAS, NEEDS, POINTS, CLEARER, SWITCHES, HALVES]  # a database made by an older version gets the steps it is missing
 
 
 class Problem(Exception):
@@ -75,10 +79,31 @@ def today():
     return datetime.date.today().isoformat()
 
 
+def back_up(db):
+    """Once a day, before the first change: a mistake in the list can then be taken back."""
+    folder = DATA / "backup"
+    target = folder / f"study-{today()}.db"
+    if target.exists() or not db.execute("SELECT 1 FROM sqlite_master").fetchone():
+        return
+    new = folder / f"{target.name}.{os.getpid()}"
+    try:
+        folder.mkdir(exist_ok=True)
+        copy = sqlite3.connect(new)
+        with copy:
+            db.backup(copy)
+        copy.close()
+        new.replace(target)
+        for old in sorted(folder.glob("study-????-??-??.db"))[:-BACKUPS]:
+            old.unlink()
+    except (OSError, sqlite3.Error) as e:  # the list itself still works
+        print(f"No backup of the list was made today: {e}", file=sys.stderr)
+
+
 def open_database():
     DATA.mkdir(parents=True, exist_ok=True)
     db = sqlite3.connect(DATA / "study.db", timeout=10, isolation_level=None)
     db.row_factory = sqlite3.Row
+    back_up(db)
     db.execute("BEGIN IMMEDIATE")  # two sessions can't change the list at the same moment
     version = db.execute("PRAGMA user_version").fetchone()[0]
     if version > len(STEPS):
@@ -170,6 +195,19 @@ def next_of(db, rows):
     return next((r for r in rows if can_start(db, r)), rows[0])
 
 
+def put_first(db, id):
+    """This one next, with the lessons it needs before it."""
+    if find(db, id)["state"] != "open":
+        raise Problem(f"#{id} isn't on the list any more. Put it back first: reopen {id}")
+    order = [id]
+    for n in order:  # grows while it runs
+        order += [r["id"] for r in reversed(before(db, n)) if r["id"] not in order]
+    for n in sorted(order, key=lambda n: (len(set(unlocks(db, n)) & set(order)), order.index(n))):
+        db.execute("UPDATE todo SET place = (SELECT min(place) FROM todo) - 1 WHERE id = ?", (n,))
+    for n, r in enumerate([r for r in items(db) if r["id"] in order]):
+        print(f"{'Then' if n else 'Next'}: {line(db, r)}")
+
+
 def unlocks(db, id):
     """Lessons still to do that need this one, directly or through another."""
     return [r for r, in db.execute("""WITH RECURSIVE later(id) AS (SELECT lesson FROM need WHERE first = ? UNION SELECT n.lesson FROM need n JOIN later l ON n.first = l.id)
@@ -198,8 +236,11 @@ def recommend(db, subject):
     rows = items(db, subject)
     ready = [r for r in rows if can_start(db, r)]
     last = db.execute("SELECT * FROM todo WHERE state = 'done' ORDER BY finished DESC, id DESC").fetchone()
-    found = []
+    found, begun = [], set()
     for r in ready:
+        if r["topic"] and r["topic"].lower() in begun and not r["draft"] and r["place"] >= 1:
+            continue  # lessons of one topic were put in order, so only the first one counts
+        begun.add(r["topic"].lower())
         points, why = 0, []
         if r["draft"]:
             points, why = 100, ["written already, only not saved"]
@@ -228,8 +269,16 @@ def recommend(db, subject):
     print(f"{len(ready)} can be started now, {len(rows) - len(ready) - len(unknown)} come after another lesson" + (f", {len(unknown)} unknown" if unknown else ""))
 
 
+def other_half(part):
+    return "tutorial" if part == "cards" else "cards"
+
+
 def line(db, r):
-    text = f"#{r['id']} {r['title']}" + (f"  [{r['topic']}]" if r["topic"] else "") + (f"  {MAKE[r['make']]}" if r["make"] else "")
+    text = f"#{r['id']} {r['title']}" + (f"  [{r['topic']}]" if r["topic"] else "")
+    if r["saved"] and r["state"] == "open":
+        text += f"  {r['saved']} saved, still to do: {other_half(r['saved'])}"
+    elif r["make"]:
+        text += f"  {MAKE[r['make']]}"
     text += f"  ({r['state']} {r['finished']})" if r["state"] != "open" else ""
     if r["state"] == "open" and (first := before(db, r["id"])):
         text += "  after " + ", ".join(f"#{f['id']} {f['title']}" for f in first)
@@ -253,10 +302,14 @@ def add(db, title, subject="", topic="", note="", make=None, first=False):
     if same:
         print(f"Already on the list: {line(db, same)}")
         return same["id"]
+    known = {r["subject"].lower(): r["subject"] for r in db.execute("SELECT DISTINCT subject FROM todo WHERE state != 'dropped' AND subject != ''")}
     low, high = db.execute("SELECT coalesce(min(place), 0), coalesce(max(place), 0) FROM todo").fetchone()
     id = db.execute("INSERT INTO todo (title, subject, topic, note, make, place, added) VALUES (?, ?, ?, ?, ?, ?, ?)",
                     (title, subject, topic, note, make, low - 1 if first else high + 1, today())).lastrowid
     print(f"Added: {line(db, find(db, id))}")
+    if subject and subject.lower() not in known and known:
+        same = [s for k, s in known.items() if set(k.split("::")) & set(subject.lower().split("::"))]
+        print(f"  New subject: {subject}. " + (f"Does it belong to {' or '.join(same)}?" if same else f"The others: {', '.join(sorted(known.values()))}"))
     warn(db, id)
     return id
 
@@ -274,20 +327,135 @@ def keep_draft(db, id, path):
     print(f"Draft kept with #{id}: {target}")
 
 
-def plan(db, subject, path, source="", make=None, place=""):
+def cores(titles):
+    """The titles without a start that several of them share: 'login rules' from 'Agent files: login rules'."""
+    starts = Counter(t.partition(": ")[0].casefold() for t in titles if ": " in t)
+    return [t.partition(": ")[2] if starts[t.partition(": ")[0].casefold()] > 1 else t for t in titles]
+
+
+def similar(new, others):
+    """Others that seem to be about the same thing: [(title words, all words, row)], the most similar first."""
+    title, everything = new
+    count = Counter(w for _, s, _ in others for w in s)
+    weight = lambda found: sum(math.log(2 + len(others) / (1 + count[w])) for w in found)
+    found = []
+    for t, s, row in others:
+        if shared := everything & s:
+            score = weight(shared) / math.sqrt(weight(everything) * weight(s))
+            if score >= ALIKE or title and title <= s or t and t <= everything:
+                found.append((score, row))
+    return [row for _, row in sorted(found, key=lambda x: -x[0])[:3]]
+
+
+def check_plan(db, lessons, notes=True):
+    """For each new lesson, what there is about it already: on the list, finished, dropped, explained, or twice in the plan."""
+    state = {"open": "on the list", "done": "finished", "dropped": "dropped by the user"}
+    old = items(db, "", tuple(state))
+    titles = cores([r["title"] for r in old] + [p[0] for p in lessons])
+    known = []
+    for r, core in zip(old, titles):
+        named = " ".join(i["name"] for i in db.execute("SELECT name FROM idea WHERE lesson = ?", (r["id"],)))
+        known.append((stems(core), stems(f"{core} {r['note']} {named}"), r))
+    own = []
+    for (title, _, note), core in zip(lessons, titles[len(old):]):
+        own.append((stems(core), stems(f"{core} {note if notes else ''}")))
+    out = []
+    for n, (title, _, note) in enumerate(lessons):
+        lines = [f"{state[r['state']]}: {lesson_name(r)}" + (f", {r['finished']}" if r["state"] == "done" else "") for r in similar(own[n], known)]
+        text = [words(title), words(note if notes else "")]
+        lines += [idea_line(db, i) for i in ideas(db) if any(has(t, i["key"]) for t in text)]
+        lines += [f"like lesson {m + 1} of this plan: {lessons[m][0]}" for m in similar(own[n], [(*own[m], m) for m in range(n)])]
+        out.append(lines)
+    return out
+
+
+def named(note):
+    """The pieces to search for: only short ones, since a whole sentence is never found."""
+    parts = [" ".join(re.findall(r"[\w'-]+", t)) for piece in pieces(note, short=True) for t in re.split(r" and |/", piece)]
+    return list(dict.fromkeys(t for t in parts if len(t) > 1 and len(t.split()) <= 4))[:8]
+
+
+def look_in_apps(lessons):
+    """Cards and tutorials with the main words of each (title, note), found by the other scripts. Gives their lines, and what couldn't be searched."""
+    out, missed = [[] for _ in lessons], []
+    find = lambda script, search: subprocess.run([sys.executable, "-B", str(script), "find", search], capture_output=True, text=True, stdin=subprocess.DEVNULL)
+    for what, script in (("cards", SKILLS / "flashcards/scripts/anki.py"), ("tutorials", SKILLS / "second-brain/scripts/brain.py")):
+        if not script.exists():
+            continue
+        jobs = []  # (lesson, its words, one search)
+        for n, (title, note) in enumerate(lessons):
+            main = list(dict.fromkeys(sorted(stems(title), key=lambda w: (-len(w), w))[:4] + named(note)))
+            if what == "cards":  # a short word only as a whole word: 'ai' is also in 'Jamaica'
+                searches = [" OR ".join(f"w:{w}" if len(w) <= 3 else f'"{w}"' for w in main)] if main else []
+            else:  # these are found inside words too, so of the short ones only names such as XSS
+                searches = main = [w for w in main if len(w) > 3 or w.isupper()]
+            jobs += [(n, main, search) for search in searches]
+        results = [find(script, jobs[0][2])] if jobs else []
+        if results and not results[0].returncode:  # it works, so do the others side by side
+            with ThreadPoolExecutor(4) as pool:
+                results += pool.map(lambda job: find(script, job[2]), jobs[1:])
+        if bad := next((r for r in results if r.returncode), None):
+            missed.append(f"{what} ({(bad.stderr.strip().splitlines() or ['no answer'])[0]})")
+        found = {}
+        for (n, main, _), r in zip(jobs, results):
+            if not r.returncode:
+                lines = found.setdefault(n, (main, {}))[1]
+                lines.update(dict.fromkeys(t.strip() for t in r.stdout.splitlines() if (t.startswith("- [") if what == "cards" else re.match(r"\S.*  \[.*\]$", t))))
+        for n, (main, lines) in found.items():
+            if lines:
+                out[n] += [f"{what} with {' or '.join(repr(w) for w in main)}: {len(lines)}", *(f"  {t[:150]}" for t in list(lines)[:3])]
+    return out, missed
+
+
+def unlocked(db, work, *args):
+    """Do something slow without keeping other sessions away from the list. What was changed so far is saved."""
+    db.execute("COMMIT")
+    try:
+        return work(*args)
+    finally:
+        db.execute("BEGIN IMMEDIATE")
+
+
+def show_similar(db, id, lines):
+    """After adding: what seems to be the same, and what to do then."""
+    if lines:
+        print(*(f"  Similar: {t}" for t in lines), f"  If one of these is the same: drop {id}, and put what is new there (\"What is there already\" in references/session.md).", sep="\n")
+
+
+def plan(db, subject, path, source="", make=None, place="", goal="", check=False):
     text = sys.stdin.read() if path == "-" else Path(path).expanduser().read_text(encoding="utf-8")
     lessons = [[p.strip() for p in t.split("|")] for t in text.splitlines() if t.strip()]
-    if source:
-        source = add_source(db, source, subject, place)
     if not lessons:
         raise Problem("The plan is empty. Write one lesson per line: Title | topic | note")
     for parts in lessons:
         if len(parts) > 3:
             raise Problem(f"Too many parts (Title | topic | note): {' | '.join(parts)}")
-        title, topic, note = parts + [""] * (3 - len(parts))
+        parts += [""] * (3 - len(parts))
+        check_names(subject, parts[1])
+    if goal and len({p[1].lower() for p in lessons}) > 1:
+        raise Problem("With --goal, all lessons of the plan need the same topic, or the later ones won't show it.")
+    found = check_plan(db, lessons, not source)
+    apps, missed = unlocked(db, look_in_apps, [(t, "" if source else p[2]) for t, p in zip(cores([p[0] for p in lessons]), lessons)])
+    found = [a + b for a, b in zip(found, apps)]
+    if check:
+        for n, (parts, lines) in enumerate(zip(lessons, found), 1):
+            print(f"{n}. {parts[0]}", *(f"     {t}" for t in lines or ["nothing like it"]), sep="\n")
+        print("Nothing was added. Similar isn't the same: open what looks close (`show`) before you decide.")
+        for m in missed:
+            print(f"Not searched: {m}")
+        return
+    if source:
+        source = add_source(db, source, subject, place)
+    for (title, topic, note), lines in zip(lessons, found):
         id = add(db, title, subject, topic, "" if source else note, make)
+        show_similar(db, id, lines)
         if source:
             use(db, id, source, note)
+    if goal:
+        db.execute("INSERT INTO feedback (text, subject, topic, always, added) VALUES (?, ?, ?, 1, ?)", (f"Goal: {goal.strip()}", subject, lessons[0][1], today()))
+        print(f"Goal of the plan, shown with each of its lessons: {goal.strip()}")
+    for m in missed:
+        print(f"Not searched: {m}")
 
 
 def merge(db, id, others, title):
@@ -300,6 +468,8 @@ def merge(db, id, others, title):
             raise Problem(f"#{r['id']} is {r['state']}. Only lessons that are still to do can be combined.")
         if r["draft"]:
             raise Problem(f"#{r['id']} has a draft that isn't saved yet. Save it first.")
+        if r["saved"]:
+            raise Problem(f"#{r['id']} is half done: its {r['saved']} is saved. Finish it first.".replace("cards is", "cards are"))
     notes, wanted = [], set()
     for r in rows:
         note = r["note"] or ("" if r["id"] == id and not title else r["title"])  # a title without a note is all there is
@@ -324,9 +494,130 @@ def merge(db, id, others, title):
         db.execute("INSERT OR IGNORE INTO mention SELECT idea, ? FROM mention WHERE lesson = ?", (id, r["id"]))
         db.execute("DELETE FROM mention WHERE lesson = ?", (r["id"],))
         db.execute("UPDATE todo SET state = 'dropped', finished = ?, note = ? WHERE id = ?", (today(), f"{r['note']} (now in #{id})".strip(), r["id"]))
+        rename(db, r["id"], id)
     db.execute("DELETE FROM mention WHERE lesson = ? AND idea IN (SELECT id FROM idea WHERE lesson = ?)", (id, id))
     check_circles(db)
     print(f"Combined: {line(db, find(db, id))}")
+
+
+def naming(db, id):
+    """Lessons still to do whose note names this one, as '#46'."""
+    return [r for r in items(db) if r["id"] != id and re.search(rf"(?<!\w)#{id}\b", r["note"])]
+
+
+def rename(db, old, new):
+    """The notes of other lessons that said #46 now say #45."""
+    for r in naming(db, old):
+        db.execute("UPDATE todo SET note = ? WHERE id = ?", (re.sub(rf"(?<!\w)#{old}\b", f"#{new}", r["note"]), r["id"]))
+        print(f"  In the note of {lesson_name(r)}: #{old} is now #{new}")
+
+
+def drop(db, id, into):
+    """Take it off the list. `into`: the lessons that replace it get everything it holds, and what came after it now comes after them."""
+    row, new = find(db, id), [find(db, n) for n in dict.fromkeys(into)]
+    if any(r["id"] == id or r["state"] == "dropped" for r in new):
+        raise Problem("--into needs other lessons that are on the list.")
+    if new and (row["draft"] or row["saved"]):
+        raise Problem(f"#{id} is partly made: {'a draft waits to be saved' if row['draft'] else 'one half is saved (' + row['saved'] + ')'}. Finish it first, or drop it without --into.")
+    after = db.execute("SELECT t.* FROM need n JOIN todo t ON t.id = n.lesson WHERE n.first = ? AND t.state = 'open' ORDER BY t.id", (id,)).fetchall()
+    if new and row["state"] == "open":
+        for r in new:
+            db.execute("INSERT OR IGNORE INTO used SELECT ?, source, part FROM used WHERE lesson = ?", (r["id"], id))
+            db.execute("INSERT OR IGNORE INTO need SELECT lesson, ? FROM need WHERE first = ? AND lesson != ?", (r["id"], id, r["id"]))
+        first = new[0]["id"]
+        db.execute("INSERT OR IGNORE INTO need SELECT ?, first FROM need WHERE lesson = ? AND first != ?", (first, id, first))
+        db.execute("DELETE FROM need WHERE lesson = ? OR first = ?", (id, id))
+        db.execute("UPDATE point SET lesson = ? WHERE lesson = ?", (first, id))
+        db.execute("UPDATE idea SET lesson = ? WHERE lesson = ?", (first, id))
+        db.execute("INSERT OR IGNORE INTO mention SELECT idea, ? FROM mention WHERE lesson = ?", (first, id))
+        db.execute("DELETE FROM mention WHERE lesson = ? OR lesson = ? AND idea IN (SELECT id FROM idea WHERE lesson = ?)", (id, first, first))
+        check_circles(db)
+        later = db.execute("SELECT min(place) FROM todo WHERE place > ?", (row["place"],)).fetchone()[0]
+        moved = [r for r in new if r["place"] > row["place"] and r["state"] == "open"]
+        for n, r in enumerate(sorted(moved, key=lambda r: r["place"]), 1):  # between this lesson and the one after it
+            db.execute("UPDATE todo SET place = ? WHERE id = ?", (row["place"] + n * (later - row["place"]) / (len(moved) + 1), r["id"]))
+        db.execute("UPDATE todo SET note = ? WHERE id = ?", (f"{row['note']} (now in {', '.join('#' + str(r['id']) for r in new)})".strip(), id))
+    db.execute("UPDATE todo SET state = 'dropped', finished = ? WHERE id = ?", (today(), id))
+    print(f"Taken off the list: {row['title']}")
+    if len(new) == 1:
+        rename(db, id, new[0]["id"])
+    for r in after:
+        print(f"  {line(db, find(db, r['id']))}" if new else f"  Nothing has to come before {lesson_name(r)} for this one any more. Replaced by others? reopen {id}, then drop {id} --into ID ID")
+    for r in naming(db, id):
+        print(f"  The note of {lesson_name(r)} still names #{id}. Correct it with: note {r['id']} '...'")
+
+
+def pieces(note, short=False):
+    """What a lesson must include, from 'include: SQL injection, cross-site scripting (XSS); CORS. More about it'. `short`: also what is short for it, such as XSS."""
+    listed = re.split(r"\.(?:\s|$)|\n", note.partition("include:")[2].strip())[0]
+    aside = lambda m: f", {m[1]}, " if short and len(m[1].split()) <= 2 and not re.search(r"[,;:]", m[1]) else " "
+    parts = [t.partition(": ")[0].strip() for t in re.split(r"[,;]", re.sub(r"\(([^)]*)\)", aside, listed))]
+    return list(dict.fromkeys(t for t in parts if t))
+
+
+def change_note(db, id, text, title, also):
+    old = find(db, id)
+    text = text.strip()
+    if also:
+        listed, dot, rest = old["note"].partition(". ")
+        if "include:" in text or re.search(r"\.(\s|$)", text) or "include:" not in listed:  # more than a few names
+            text = f"{old['note'].rstrip().rstrip('.')}. {text}" if old["note"] else text
+        else:
+            text = f"{listed.rstrip('.')}, {text}{dot}{rest}"
+    db.execute("UPDATE todo SET note = ?, title = coalesce(nullif(?, ''), title) WHERE id = ?", (text, " ".join(title.split()), id))
+    print(f"Changed: {line(db, find(db, id))}")
+    now = words(f"{title or old['title']} {text}")
+    if gone := [t for t in pieces(old["note"]) if words(t) and not has(now, "".join(words(t)))]:
+        print(f"  No longer in the note: {'; '.join(gone)}. Not meant? Put it back with: note {id} '{', '.join(gone)}' --also")
+    elif "include:" in old["note"] and "include:" not in text:
+        print("  The note has no `include:` any more, so its pieces won't be compared with cards and other lessons.")
+    warn(db, id)
+
+
+def named_open(db, r):
+    """Lessons that this note names and that aren't made yet, without those that come first anyway."""
+    known = {n["id"] for n in before(db, r["id"])} | set(unlocks(db, r["id"]))
+    return [n for n in items(db) if n["id"] not in known and n["id"] != r["id"] and re.search(rf"(?<!\w)#{n['id']}\b", r["note"])]
+
+
+def inspect(db, subject):
+    """What may be wrong with the list. Changes nothing; what looks odd can be right."""
+    everything, rows = items(db, "", ("open", "done", "dropped")), items(db, subject)
+    gone = {r["id"]: r for r in everything if r["state"] == "dropped"}
+    known = [r for r in rows if r["subject"].lower() != "unknown"]
+    whole = lambda r: "a whole subject" in r["note"]
+    broken = []
+    for table, column, target in (("used", "lesson", "todo"), ("used", "source", "source"), ("need", "lesson", "todo"), ("need", "first", "todo"), ("idea", "lesson", "todo"), ("mention", "lesson", "todo"),
+                                  ("mention", "idea", "idea"), ("point", "lesson", "todo"), ("said", "point", "point"), ("said", "source", "source"), ("material", "source", "source")):
+        if n := db.execute(f"SELECT count(*) FROM {table} WHERE {column} NOT IN (SELECT id FROM {target})").fetchone()[0]:
+            broken.append(f"{table}: {n} rows point to a {target} that isn't there")
+    if (state := db.execute("PRAGMA integrity_check").fetchone()[0]) != "ok":
+        broken.append(state)
+    goals = {r["topic"].lower() for r in db.execute("SELECT topic FROM feedback WHERE always = 1 AND handled IS NULL AND text LIKE 'Goal:%' AND topic != ''")}
+    big = []
+    for r in known:
+        n, most = len(pieces(r["note"])), 10 if "vocabulary" in r["topic"] else 3 if r["topic"].lower() in goals else MANY
+        if n > most:
+            big.append(f"{lesson_name(r)}: {n} pieces" + (", and the goal asks for several things about each" if most == 3 else ""))
+    titles = cores([r["title"] for r in known])
+    text = [(stems(t), stems(t + " " + " ".join(pieces(r["note"]))), r) for t, r in zip(titles, known)]
+    pairs = [(r, o) for n, (t, e, r) in enumerate(text) for o in similar((t, e), [x for x in text[:n] if len(e & x[1]) > 1 or t == x[0]])
+             if o["id"] not in {b["id"] for b in before(db, r["id"])} and re.sub(r"[\d\s]+", "", r["title"]) != re.sub(r"[\d\s]+", "", o["title"])]  # one word in common says little
+    named_gone = [(r, i) for r in rows for i in gone if re.search(rf"(?<!\w)#{i}\b", r["note"])]
+    used = {s for s, in db.execute("SELECT source FROM used")}
+    found = (("Damaged: tell the user, and look at the backup (references/database.md)", broken),
+             ("The note names a lesson that was dropped", [f"{lesson_name(r)}: #{i} {gone[i]['note'][-40:] if '(now in' in gone[i]['note'] else gone[i]['title']}" for r, i in named_gone]),
+             ("The note names lessons that aren't made yet. Must one come first (needs)?", [f"{lesson_name(r)}: {', '.join('#' + str(n['id']) + ' ' + n['title'] for n in later)}" for r in known if (later := named_open(db, r))]),
+             ("Perhaps too much for one lesson", big),
+             ("A whole subject: before others can follow, it becomes a plan (then drop ID --into ...)", [lesson_name(r) for r in known if whole(r)]),
+             ("No topic, so its cards get no tag", [lesson_name(r) for r in known if not r["topic"] and not whole(r)]),
+             ("Alike. The same, or two things?", [f"{lesson_name(r)}\n    {lesson_name(o)}" for r, o in pairs]),
+             ("Not clear yet: ask the user", [f"{lesson_name(r)}, since {r['added']}" for r in rows if r["subject"].lower() == "unknown"]),
+             ("Sources that no lesson uses", [r["name"] for r in sources(db, subject) if r["id"] not in used]),
+             ("The file of this source is gone", [r["name"] for r in sources(db, subject) if r["place"] and "://" not in r["place"] and not Path(r["place"]).exists()]))
+    for title, lines in found:
+        section(title + ":", lines)
+    print(f"{len(rows)} lessons looked at" + (", nothing odd found." if not any(lines for _, lines in found) else ".") + " What only a reader can judge: \"Checking the whole list\" in references/session.md")
 
 
 def finish(db, id, part):
@@ -335,11 +626,10 @@ def finish(db, id, part):
         added = db.execute("UPDATE point SET used = ? WHERE lesson = ? AND used IS NULL", (today(), id)).rowcount
         print(f"Added to the finished lesson {row['title']}: {added} points" if added else f"Already done: {row['title']}")
         return
-    left = row["make"] or chosen(db, row["subject"], row["topic"])[0]
+    left = other_half(row["saved"]) if row["saved"] else row["make"] or chosen(db, row["subject"], row["topic"])[0]
     if part and left == "both":
-        rest = "tutorial" if part == "cards" else "cards"
-        db.execute("UPDATE todo SET make = ? WHERE id = ?", (rest, id))
-        print(f"Still to do for #{id} {row['title']}: {rest}")
+        db.execute("UPDATE todo SET make = 'both', saved = ? WHERE id = ?", (part, id))
+        print(f"Still to do for #{id} {row['title']}: {other_half(part)}")
         return
     if part and part != left:
         raise Problem(f"#{id} is waiting for: {left}")
@@ -438,8 +728,13 @@ def sources(db, subject="", everything=False):
     return [r for r in rows if (everything or not r["finished"]) and (not subject or subject.lower() in [s.lower() for s in levels(r["subject"])])]
 
 
-def use(db, id, name, part):
+def use(db, id, name, part, remove=False):
     find(db, id)
+    if remove:
+        if not db.execute("DELETE FROM used WHERE lesson = ? AND source = ?", (id, find_source(db, name)["id"])).rowcount:
+            raise Problem(f"#{id} doesn't use {name!r}.")
+        print(f"  {line(db, find(db, id))}")
+        return
     db.execute("INSERT INTO used VALUES (?, ?, ?) ON CONFLICT DO UPDATE SET part = excluded.part", (id, find_source(db, name)["id"], part))
     print(f"  {line(db, find(db, id))}")
 
@@ -464,8 +759,11 @@ def feedback_line(r):
 
 def show_feedback(db, subject, topic):
     rows = feedback_for(db, subject, topic)
-    for title, always in (("The user always wants:", 1), ("Feedback to deal with:", 0)):
-        if some := [r for r in rows if r["always"] == always]:
+    here = lambda r: covers(r["subject"], subject) and covers(r["topic"], topic)
+    for title, some in (("The user always wants:", [r for r in rows if r["always"] and here(r)]),
+                        ("Only for lessons of that topic or subject:", [r for r in rows if r["always"] and not here(r)]),
+                        ("Feedback to deal with:", [r for r in rows if not r["always"]])):
+        if some:
             print(title, *(f"  {feedback_line(r)}" for r in some), sep="\n")
 
 
@@ -966,6 +1264,8 @@ def show_lesson(db, id):
     kept = db.execute("SELECT m.*, s.name FROM material m JOIN source s ON s.id = m.source WHERE m.source IN (SELECT source FROM used WHERE lesson = ?) ORDER BY m.id", (id,)).fetchall()
     section("Kept material (read it with: material NUMBER -o FILE):", [f"{m['id']}. {material_name(m)}: {len(m['text'].split())} words" for m in kept])
     text = [words(t) for t in (r["title"], r["note"], *(p["text"] for p in known))]
+    if r["state"] == "open" and (later := named_open(db, r)):
+        section("Its note names lessons that aren't made yet. Do one first if this can't be understood without it (needs); otherwise explain it in a sentence, without a link:", [lesson_name(n) for n in later])
     section("Explained in other lessons, so link to them:", [idea_line(db, i) for i in ideas(db) if i["lesson"] != id and any(has(t, i["key"]) for t in text)])
 
 
@@ -1000,9 +1300,9 @@ def verified(db, id, proof, text):
 
 
 def known(db, links):
+    """Which of these links or files were used already."""
     if not is_on(db, "gather"):
         print(f"Switched off by the user: gather. For a link for later: {FEATURES['gather'][1]}.")
-    """Which of these links or files were used already."""
     for link in links:
         row = db.execute("SELECT * FROM source WHERE place != '' AND place = ?", (full_place(link),)).fetchone()
         if not row:
@@ -1018,7 +1318,7 @@ def show_list(db, subject, everything):
     rows = items(db, subject, ("open", "done", "dropped") if everything else ("open",))
     if not rows:
         print(f"Nothing on the list for {subject}." if subject else "The list is empty.")
-    for name in dict.fromkeys(r["subject"].lower() for r in rows):
+    for name in sorted(dict.fromkeys(r["subject"].lower() for r in rows), key=lambda name: name == "unknown"):  # these last
         group = [r for r in rows if r["subject"].lower() == name]
         print(group[0]["subject"] or "Other")
         for r in group:
@@ -1042,10 +1342,12 @@ def status(db, subject, topic):
     section("Switched off by the user:", [f"{n}: {instead}" for n, (_, instead) in FEATURES.items() if n != "offers" and not is_on(db, n)])
     if is_on(db, "explaining"):
         show_ways(db, subject)
-    if going := sources(db, subject):
+    every = sources(db, subject)
+    linked = {u for u, in db.execute("SELECT source FROM used")}
+    if going := [r for r in every if r["next"] or r["id"] not in linked]:  # the others are named with their lessons
         print("Sources in use:", *(f"  {source_line(r)}" for r in going[:5]), sep="\n")
-        if len(going) > 5:
-            print(f"  and {len(going) - 5} more: see `sources`")
+        if len(every) > len(going[:5]):
+            print(f"  and {len(every) - len(going[:5])} more: see `sources`")
     rows = items(db, subject)
     if topic and (now := [r for r in rows if r["topic"].lower() == topic.lower()]):
         print("On the list for this topic:", *(f"  {line(db, r)}" for r in now), sep="\n")
@@ -1058,8 +1360,11 @@ def status(db, subject, topic):
     if rows:
         print(f"To do{' for ' + subject if subject else ''}: {len(rows)}. Next: {line(db, now := next_of(db, rows))}")
         for r in sources_of(db, now["id"]):
-            if r["id"] not in [g["id"] for g in going[:5]]:
+            if r["place"] and r["id"] not in [g["id"] for g in going[:5]]:
                 print(f"     {r['name']} is at: {r['place']}")
+        if subject and not topic and not items(db, subject, ("done",)):
+            print(f"Nothing of {subject} is finished yet. Asked for {subject} as a whole (\"do the {subject} lesson\"), with only loose notes on the list? "
+                  "Then plan the subject from the beginning first: \"Starting one\" in references/session.md.")
 
 
 def main():
@@ -1094,13 +1399,17 @@ def main():
     p.add_argument("--source", default="", help="the lessons come from this source; the third part of each line is then the place in it")
     p.add_argument("--at", default="", help="the file or web address of a source that isn't saved yet")
     p.add_argument("--make", choices=list(MAKE), help="only for these lessons, such as cards when there is nothing to explain")
-    command("note", "replace the note of something on the list, such as what the lesson must include", "id", "text").add_argument("--title", default="", help="a new title as well")
+    p.add_argument("--check", action="store_true", help="add nothing; show what there is already about each lesson")
+    p.add_argument("--goal", default="", help="what the whole plan is for; shown with each of its lessons, which share one topic")
+    p = command("note", "replace the note of something on the list, such as what the lesson must include", "id", "text")
+    p.add_argument("--title", default="", help="a new title as well")
+    p.add_argument("--also", action="store_true", help="add this to the note instead of replacing it")
     p = command("merge", "combine lessons that are still to do; keeps their notes, sources and ideas", "id")
     p.add_argument("others", nargs="+", type=int, metavar="ID", help="these go into the first one")
     p.add_argument("--title", default="", help="a new title, if the old one doesn't cover it all")
     command("draft", "keep a finished file that couldn't be saved yet", "id", "file")
     command("done", "finished", "id").add_argument("part", nargs="?", choices=["cards", "tutorial"], help="only this part is finished")
-    command("drop", "not wanted any more; stays in `todo --all`", "id")
+    command("drop", "not wanted any more; stays in `todo --all`", "id").add_argument("--into", nargs="+", type=int, default=[], metavar="ID", help="these lessons replace it, and get its sources, points and place in the order")
     command("reopen", "put it back on the list", "id")
     command("first", "do this one next", "id")
     p = command("source", "add a book, video or other source, or save where it goes on", "name", "subject")
@@ -1108,7 +1417,9 @@ def main():
     p.add_argument("--next", default="", help="where to continue, such as 'ch. 3, p. 84' or '12:40'")
     p.add_argument("--finished", action="store_true")
     command("sources", "the sources, and where each goes on", "subject").add_argument("--all", action="store_true", help="also finished ones")
-    command("use", "a lesson uses this source; a lesson can have several", "id", "source").add_argument("part", nargs="?", default="", help="such as 'ch. 3, p. 61-84'")
+    p = command("use", "a lesson uses this source; a lesson can have several", "id", "source")
+    p.add_argument("part", nargs="?", default="", help="such as 'ch. 3, p. 61-84'")
+    p.add_argument("--remove", action="store_true", help="it doesn't use this source after all")
     command("known", "which of these links or files were used already").add_argument("links", nargs="+", metavar="LINK")
     p = command("keep", "save the text and pictures of a source for later", "source")
     p.add_argument("files", nargs="+", metavar="FILE", help="text files and pictures; - reads text from the input")
@@ -1134,6 +1445,7 @@ def main():
     command("made", "finished lessons, their sources, and what was checked", "subject")
     command("checked", "a finished lesson was compared with its sources", "id")
     command("recommend", "what to do next, with reasons", "subject")
+    command("inspect", "look for mistakes in the list: old numbers, missing order, lessons that are too big; changes nothing", "subject")
     p = command("needs", "this lesson comes after the others", "id")
     p.add_argument("others", nargs="+", type=int, metavar="ID", help="must be done first")
     p.add_argument("--remove", action="store_true", help="they don't have to come first")
@@ -1173,8 +1485,13 @@ def main():
             show_list(db, a.subject, a.all)
         elif a.command == "add":
             check_names(a.subject, a.topic)
+            apps = unlocked(db, look_in_apps, [(a.title.rpartition(": ")[2], a.note)])[0][0]
             source = add_source(db, a.source or a.at, a.subject, a.at) if a.source or a.at else ""
+            before = db.execute("SELECT max(id) FROM todo").fetchone()[0] or 0
+            lines = check_plan(db, [[a.title, a.topic, a.note]])[0] + apps
             id = add(db, a.title, a.subject, a.topic, a.note, a.make, a.first)
+            if id > before:  # it wasn't on the list under the same name
+                show_similar(db, id, lines)
             if source:
                 use(db, id, source, a.part)
             elif "://" in a.note:
@@ -1182,12 +1499,9 @@ def main():
             if a.draft:
                 keep_draft(db, id, a.draft)
         elif a.command == "plan":
-            plan(db, a.subject, a.file, a.source, a.make, a.at)
+            plan(db, a.subject, a.file, a.source, a.make, a.at, a.goal, a.check)
         elif a.command == "note":
-            find(db, a.id)
-            db.execute("UPDATE todo SET note = ?, title = coalesce(nullif(?, ''), title) WHERE id = ?", (a.text.strip(), " ".join(a.title.split()), a.id))
-            print(f"Changed: {line(db, find(db, a.id))}")
-            warn(db, a.id)
+            change_note(db, a.id, a.text, a.title, a.also)
         elif a.command == "merge":
             merge(db, a.id, a.others, a.title)
         elif a.command == "draft":
@@ -1195,12 +1509,10 @@ def main():
         elif a.command == "done":
             finish(db, a.id, a.part)
         elif a.command == "drop":
-            row = find(db, a.id)
-            db.execute("UPDATE todo SET state = 'dropped', finished = ? WHERE id = ?", (today(), a.id))
-            print(f"Taken off the list: {row['title']}")
+            drop(db, a.id, a.into)
         elif a.command == "reopen":
             find(db, a.id)
-            db.execute("UPDATE todo SET state = 'open', finished = NULL WHERE id = ?", (a.id,))
+            db.execute("UPDATE todo SET state = 'open', finished = NULL, saved = CASE state WHEN 'done' THEN '' ELSE saved END WHERE id = ?", (a.id,))
             print(f"Back on the list: {line(db, find(db, a.id))}")
         elif a.command == "source":
             set_source(db, a.name, a.subject, a.at, a.next, a.finished)
@@ -1208,7 +1520,7 @@ def main():
             rows = sources(db, a.subject, a.all)
             print(*(source_line(r) for r in rows) if rows else ["No sources."], sep="\n")
         elif a.command == "use":
-            use(db, a.id, a.source, a.part)
+            use(db, a.id, a.source, a.part, a.remove)
         elif a.command == "known":
             known(db, a.links)
         elif a.command == "keep":
@@ -1238,6 +1550,8 @@ def main():
             print(f"Checked: {find(db, a.id)['title']}")
         elif a.command == "recommend":
             recommend(db, a.subject)
+        elif a.command == "inspect":
+            inspect(db, a.subject)
         elif a.command == "needs":
             needs(db, a.id, a.others, a.remove)
         elif a.command == "where":
@@ -1287,9 +1601,7 @@ def main():
             db.execute("UPDATE feedback SET handled = ? WHERE id = ?", (today(), a.id))
             print(f"Dealt with: {row['text']}")
         else:
-            find(db, a.id)
-            db.execute("UPDATE todo SET place = (SELECT min(place) FROM todo) - 1 WHERE id = ?", (a.id,))
-            print(f"Next: {line(db, find(db, a.id))}")
+            put_first(db, a.id)
         db.execute("COMMIT")
     except sqlite3.Error as e:
         print(f"The study list can't be opened ({e}). It is in {DATA / 'study.db'}", file=sys.stderr)
