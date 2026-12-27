@@ -17,7 +17,7 @@ Use your own words. These are examples:
 | Combine sources | "Make a lesson from chapter 7 and this article: https://..." |
 | Remember a fix | "Help me remember this bug" |
 | Start a language | "Teach me Spanish from zero, I speak Greek and English" |
-| Go on | "Next", "Continue the book", "What should I learn next?" |
+| Go on | "Next", "Do the Git lesson", "Continue the book", "What should I learn next?" |
 | Understand it better | "I don't get the example on isolation levels" |
 | Check what was made | "Check the cards from chapter 3 against the book" |
 | See your progress | "How am I doing in Java?" |
@@ -80,7 +80,7 @@ A separate, optional add-on gets the text from a link by itself: [Learn Once Lin
 ## Is it safe?
 
 - **Nothing is deleted**, neither cards nor pages. Claude is told to show you what it will save and to ask first.
-- **Old versions are kept** when it rewords cards, changes deck options or changes a page. Your list is backed up every day you use it, for the last 7 of them.
+- **Old versions are kept** when it rewords cards, changes deck options or changes a page. Your list is backed up once on each day you use it, and the last 7 backups are kept.
 - **Your list, choices and sources stay on your computer**, in `~/.local/share/study-skills/study.db` ([what is in it, and how to back it up](skills/flashcards/references/database.md)). What Claude reads from your notes, cards and sources is sent to Claude, like everything else in Claude Code.
 - **Online, the scripts only ask** Wiktionary, Tatoeba and a word-frequency list on GitHub, for languages. Claude also opens web pages when you send a link or it checks facts.
 

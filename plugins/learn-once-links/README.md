@@ -1,6 +1,6 @@
 # Learn Once Links
 
-An optional add-on for [Learn Once](../learn-once/README.md). With it, you send Claude a link to a YouTube video or an Instagram post, and it gets the text by itself. Without it, you paste the transcript or send screenshots, and everything else works the same.
+An optional add-on for [Learn Once](https://github.com/RafaelChatz/learn-once-skill/tree/main/plugins/learn-once). With it, you send Claude a link to a YouTube video or an Instagram post, and it gets the text by itself. Without it, you paste the transcript or send screenshots, and everything else works the same.
 
 ## Before you install it
 
@@ -8,7 +8,7 @@ An optional add-on for [Learn Once](../learn-once/README.md). With it, you send 
 
 ## Install
 
-The main plugin comes first ([how](../../README.md#install)). Then, in a terminal:
+The main plugin comes first ([how](https://github.com/RafaelChatz/learn-once-skill#install)). Then, in a terminal:
 
 ```bash
 claude plugin install learn-once-links@learn-once

@@ -25,7 +25,7 @@ Study in Anki as usual, and press Sync to get new cards on your phone.
 
 - **Decks are subjects.** Studying `Spanish` never shows Java. Studying `SQL` also shows `SQL::Postgres`.
 - **Tags are topics**, such as `java::threads`, so you can see which topics are weak.
-- **Levels** (basic, intermediate, advanced) decide what you learn first, only in subjects that build up step by step.
+- **Levels** (basic, intermediate, advanced, or A1 to C1 for languages) decide what you learn first, only in subjects that build up step by step.
 
 ## Is it safe for my collection?
 

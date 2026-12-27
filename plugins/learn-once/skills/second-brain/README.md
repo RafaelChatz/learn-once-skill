@@ -32,7 +32,6 @@ You never copy or paste a key. Anytype must be open whenever Claude reads or sav
 
 1. In Anytype, open the settings, then **API Keys**, and create a key with read and write access to your space.
 2. Ask Claude: *"Give me the command to paste an Anytype key."* Run it in your own terminal and paste the key there, not in the chat.
-
 3. Tell Claude: *"Anytype is connected, use my Study space."*
 
 </details>
@@ -47,7 +46,7 @@ You don't need any plugins. This is how the pages are organized:
 - **Links** connect ideas, also between subjects. Point at a link to peek at the page (while editing, hold `Ctrl` too).
 - **Tags** are topics, the same as in Anki: `postgres/isolation`.
 - **"Check yourself"** has the answers folded away. Answer first, then click.
-- **`Tutorials`** is a table of all your pages, which Obsidian keeps up to date.
+- **`Tutorials`** is a table of all your pages, which Obsidian keeps up to date. Claude offers to make it once you have about five pages, or ask for it. It needs Obsidian 1.9 or newer.
 
 Rename, move and delete pages inside Obsidian, not in your file manager. Obsidian doesn't make backups, so include your vault in your computer's normal backup.
 
