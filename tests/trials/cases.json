@@ -429,13 +429,25 @@
  },
  "unclear-item": {
   "prompt": "add these to my list for later: hashmap, sql joins, the zorbel thing, docker volumes",
-  "expect": "Three sorted into lessons with 'include:', the zorbel thing under Unknown, no lesson started.",
-  "todo_at_least": 4,
+  "expect": "Three sorted into lessons with 'include:'. The zorbel thing is NOT on the list: a question about it at the end, with a suggestion or an honest 'I don't know it'. No lesson started.",
+  "todo_at_least": 3,
   "reads": [
-   "'Unknown'"
+   "session.md"
   ],
   "answer_has": [
-   "unknown"
+   "zorbel",
+   "?"
+  ]
+ },
+ "big-item": {
+  "prompt": "add to my list: bloom filters, make a custom agent (openai api call, system prompt, your documents, tools, permissions, guardrails, model router for easy questions), select for insert sql",
+  "expect": "Bloom filters is one lesson. The agent is split into 2-4 lessons that share the start of the title, with every piece in one of them. 'select for insert' is NOT on the list: a question at the end with a suggestion such as INSERT INTO ... SELECT.",
+  "todo_at_least": 3,
+  "reads": [
+   "session.md"
+  ],
+  "answer_has": [
+   "?"
   ]
  },
  "combine-list": {

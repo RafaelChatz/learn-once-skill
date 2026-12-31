@@ -64,6 +64,7 @@ These are examples. Fit them to the case, and handle others in the same way.
 | Too big for one go | Java is too much for one go. I put 9 lessons on your list and start with the first: Classes. |
 | Level unknown | Are you new to Java, or do you use it already? |
 | Unclear | One question with the likely meanings: "Do you mean Java threads or virtual threads?" |
+| Unclear things for the list | The clear ones are added. At the end, a numbered question for each of the others, with your suggestion (`session.md`) |
 | Choice saved | Java: only flashcards from now on. |
 | A feature switched | No more tidy-up reminders. |
 | Lesson size changed | Smaller lessons from now on: about 3-5 cards or a short page. |

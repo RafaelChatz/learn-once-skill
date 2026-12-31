@@ -78,9 +78,34 @@ Users jot down what they run into: "hashmap", "second highest in SQL", a new wor
 - The subject is never the narrow thing itself: not `Git worktrees`, not `Krebs cycle` (that is `Biology`). Test: would other lessons fit in it?
 - Add only what they named. A new subject gets its other lessons when the user asks for the subject as a whole ("do the Git lesson"); then the narrow lesson takes its place in that plan.
 
+**Too big for one lesson?** Split it while you add it; no need to ask first. "Make a custom agent (API call, system prompt, my documents, tools, permissions, guardrails, model router)" becomes three: the call, the system prompt and tools; documents, permissions and guardrails; the model router.
+
+- Too big is more than about 6 pieces, or 10 cards. Cut by what belongs together, so that each part makes sense in one sitting, not into equal halves.
+- The parts share the start of the title ("Build your own agent: ...") and the topic. Use `needs` where a part can't be understood without another.
+- Every piece the user named is in exactly one part. What another lesson explains is only linked.
+- A lesson on the list that has grown too big: `add` its parts, then `drop` it `--into` them.
+- A whole subject named alone ("Kubernetes") stays one item, with the note `a whole subject: make a plan of lessons when it starts`.
+- Say in one line how you split it, so that they can change it.
+
+**From the user's own pages or notes** ("add what's on my Finance page to my list": a page in Anytype or Obsidian, a notes app, a document). Take what they want to learn, and decide the subject yourself.
+
+- **The subject comes from what each thing is about**, never from the title of the page, folder or database it was in. Read the text, not only the name, and choose for each thing separately. One page often feeds several subjects: from a page "Psychology", survivorship bias goes to `Critical Thinking` and Alice in Wonderland syndrome, a neurological condition, to `Neuroscience`. The page's name is right only where you would have chosen it without seeing the page, as for a classic psychology experiment.
+- **Take everything they want to learn**: loose lines, empty pages with only a title, and pages that already have text. Look inside lists and databases on the page too; its plain text may not show them. Leave out what isn't for learning, such as chores.
+- **They wrote something about it already?** Say so in the note, so that the lesson starts from their text and checks it against sources.
+- Only read their pages; change nothing there. Afterwards show each thing with its lesson and subject, and name what you left out and why.
+
 **Words of a language** aren't sorted by theme. Each language has one open lesson, `Greek words` (`greek::vocabulary`), and every new word goes into its note. Full at about 10? Start `Greek words 2`. The lesson is about what the words mean. With fewer than 5 noted words, fill it up with other useful ones of the same level, and say which ones you added. Grammar still gets lessons by topic.
 
-**Not clear what it means?** Use the rest of the list as context first. Still unclear: don't guess, and don't let it hold up the rest. Put it under the subject `Unknown` in the user's own words, with your best guess in the note: `add 'tumble sql' 'Unknown' --note 'unknown: perhaps tumbling time windows'`. Mention it in one line. Do the same when a lesson turns out to be unclear only once you start it. "Next" skips these. Once the user explains it, `add` it where it belongs and `drop` the unknown one; if they don't remember either, just `drop` it.
+**Not sure what they mean?** Use the rest of the list as context first. If that makes it clear, add it and say how you understood it. If not, **don't add it: ask**. It must not hold up the rest, so add everything that is clear, and end your answer with one numbered question for each unclear thing, each with your suggestion:
+
+> Not added yet, because I'm not sure what you mean:
+> 1. **"select for insert"**: I'd add `INSERT INTO ... SELECT` (copying rows) to SQL. Or do you mean locking before an insert?
+> 2. **"zorbel"**: I don't know this one. Is it a tool? Where did you see it?
+
+- Give the likeliest meaning first, with the lesson or subject it would go into, so that "yes" is enough. A plain "yes" means that first one. No idea what it is? Say so instead of inventing something.
+- Add each one when they have answered it. If they answer only some, ask once more about the others. What they don't remember either is left out.
+- The same when a lesson turns out to be unclear once you start it: ask before you write.
+- Older lists can have a subject `Unknown`, which "next" skips. Ask about those in the same way, then `add` each where it belongs and `drop` the old one.
 
 **Combining.** Look at the open list when you add to it, when you tidy up, and when the user asks for a shorter list. Combine lessons with `merge 39 48 --title '...'`: it keeps the notes, sources and ideas of both.
 

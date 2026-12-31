@@ -92,7 +92,7 @@ If an app isn't ready, write and show both parts anyway, and save what can be sa
 | `references/checking.md` | Checking or improving what was made, against its source or from the user's feedback |
 | `references/explaining.md` | Something isn't clear to them, or `status` says to ask about a way of explaining |
 | `references/tidying.md` | An idea belongs to more than one lesson, something fits better elsewhere, or it is time to tidy up |
-| `references/session.md` | A big subject, a lesson from the list, loose things to sort, a choice about what to make, "what should I learn next?", "later", "next", "my list", "show my settings", a feature on or off, "offer me cards while we code", or work that can't be saved yet |
+| `references/session.md` | A big subject, a lesson from the list, loose things or the user's own pages to sort, a choice about what to make, "what should I learn next?", "later", "next", "my list", "show my settings", a feature on or off, "offer me cards while we code", or work that can't be saved yet |
 | `references/database.md` | Where the user's data is, looking into the database, backup, another computer |
 | `references/answers.md` | Something is missing, closed or failed, and the example above doesn't cover it |
 | `references/evidence.md` | The user asks why it works this way |

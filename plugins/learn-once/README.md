@@ -35,7 +35,8 @@ Use your own words. These are examples:
 
 ## Your list
 
-- **Add things as you meet them:** "Add to my list: hashmap, second highest in sql, what is a CDN". Claude sorts them into lessons under a main subject, so "git worktrees" goes into Git, ready for more. What it doesn't understand goes under "Unknown" until you explain it.
+- **Add things as you meet them:** "Add to my list: hashmap, second highest in sql, what is a CDN". Claude sorts them into lessons under a main subject, so "git worktrees" goes into Git, ready for more. What is too big for one lesson is split. If something isn't clear, Claude asks at the end, with a suggestion, and adds it once you answer.
+- **Use notes you already have:** "Add what's on my Finance page to my list". Claude picks the subject of each thing by what it is about, not by the name of the page, and changes nothing in your notes.
 - **Bring your own plan:** "Add a lesson on running a web shop, with chapters on payments, returns, taxes and others". Your chapters stay as you named them, and Claude adds a chapter only where a source shows that it's needed, marked so that you can remove it. If you had something already, in your list, cards or tutorials, it tells you instead of adding it twice.
 - **Add a link for later**, and Claude reads it right away, so the lesson is prepared even if the page disappears.
 - **Use it:** "What's on my list?", "Do Docker next", "Take Docker off the list", "Combine what belongs together", "Check my list for mistakes", "I have 10 minutes, you choose".

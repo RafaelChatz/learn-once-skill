@@ -1,5 +1,13 @@
 # Changelog
 
+## Not released yet
+
+- Add things to your list from your own pages or notes. Each gets the subject it is really about, whatever the page is called.
+- When it isn't clear what you mean, Claude asks at the end of its answer, one question for each thing with a suggestion, and adds it only after you answer. Before, it went on the list under "Unknown".
+- Something too big for one lesson is split into parts when it goes on your list.
+- A fixed bug gives 3-6 cards instead of 1-3, with what you had to know to avoid it.
+- For contributors: `tests/trials/compare.py` makes the same cards with and without the skill, or with an older version, and shuffles them for judging.
+
 ## 0.2.1 (2026-12-27)
 
 - Bring your own lesson plan: name the chapters you want, and Claude adds what is missing if a source shows that it's needed, marked as its own.

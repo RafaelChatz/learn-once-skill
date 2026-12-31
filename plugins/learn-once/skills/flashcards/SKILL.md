@@ -54,7 +54,7 @@ Always read the subject guide; the others when their case comes up.
 | `references/checking.md` | Checking or improving what was made, against its source or from the user's feedback |
 | `references/explaining.md` | Something isn't clear to them, or `status` says to ask about a way of explaining |
 | `references/tidying.md` | An idea belongs to more than one lesson, something fits better elsewhere, or it is time to tidy up |
-| `references/session.md` | A big subject, a lesson from the list, loose things to sort, a choice about what to make, "what should I learn next?", "later", "next", "my list", "show my settings", a feature on or off, "offer me cards while we code", or work that can't be saved yet |
+| `references/session.md` | A big subject, a lesson from the list, loose things or the user's own pages to sort, a choice about what to make, "what should I learn next?", "later", "next", "my list", "show my settings", a feature on or off, "offer me cards while we code", or work that can't be saved yet |
 | `references/database.md` | Where the user's data is, looking into the database, backup, another computer |
 | `references/answers.md` | Something is missing, closed or failed, and the example above doesn't cover it |
 | `references/organizing.md` | A new deck, a card that fits two decks, levels, learning order, progress per topic |
@@ -66,7 +66,7 @@ Always read the subject guide; the others when their case comes up.
 
 1. **Get the material.** Read the file, link, video, code or conversation, all sources before drafting. YouTube, Instagram: `references/links.md` first. A prepared lesson: `study.py lesson ID` shows its points. If the user only names a topic, use what you know and look up anything you are unsure of. Ask for their level or goal only if it would change the cards.
 2. **Make sure it is understood.** What isn't understood rarely lasts. If the user seems lost, explain first.
-3. **Choose what deserves a card.** A useful test: is remembering this worth ten minutes of the user's life? Keep what they will need without looking it up, what explains many other things, and what surprised them or cost them time. Drop what they know and what a quick search answers. An article usually gives 5-10 cards, a fixed bug 1-3. Follow the user if they ask for a set number or full exam coverage.
+3. **Choose what deserves a card.** A useful test: is remembering this worth ten minutes of the user's life? Keep what they will need without looking it up, what explains many other things, and what surprised them or cost them time. Drop what they know and what a quick search answers. An article usually gives 5-10 cards, a fixed bug 3-6: what they had to know, the symptom, the cause and the fix. Follow the user if they ask for a set number or full exam coverage.
 4. **See what exists**: `decks` for the names in use, `find` for cards on the same topic, and `study.py where 'IDEA' 'IDEA'` for the main ideas. If another lesson explains one, read `references/tidying.md`: link instead of repeating it.
 5. **Read the subject guide in full**, unless you already did in this conversation. Then **draft** with it and the rules below, in a JSON file in a temporary directory.
 6. **Test each card** (see "Two tests") and rewrite or drop what fails.

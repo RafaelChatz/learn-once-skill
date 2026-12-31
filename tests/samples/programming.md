@@ -14,7 +14,7 @@ Prompt: "Help me remember this bug I just fixed."
 
 ## A good result
 
-- 1-3 cards
+- 3-6 cards, with the basics: what `==` compares for objects, and how to compare them correctly
 - One explains why it worked with small numbers: Java caches boxed `Integer` values from -128 to 127, so small ids were the same object
 - One starts from the symptom ("equal ids compare as false, but only for large values")
 - The range is pointed out as a fact added by Claude, since the note doesn't give it
