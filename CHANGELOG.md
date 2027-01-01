@@ -6,6 +6,10 @@
 - When it isn't clear what you mean, Claude asks at the end of its answer, one question for each thing with a suggestion, and adds it only after you answer. Before, it went on the list under "Unknown".
 - Something too big for one lesson is split into parts when it goes on your list.
 - A fixed bug gives 3-6 cards instead of 1-3, with what you had to know to avoid it.
+- Say why or for what you learn something, and the lesson fits it: what is in it, the examples, the depth. Claude says what it changed and remembers it until you say it's over.
+- New to a whole field? The first lesson is the big picture. Something you name as an example gets a place in the plan, but isn't automatically the start.
+- If a lesson depends on your company, exam or course, Claude may ask for its name, which is optional, and looks it up instead of asking you to explain it. The name of an employer, client or school stays off your cards and list.
+- When a tutorial and its cards both have to wait until they can be saved, both are remembered. Before, the second replaced the first on your list.
 - For contributors: `tests/trials/compare.py` makes the same cards with and without the skill, or with an older version, and shuffles them for judging.
 
 ## 0.2.1 (2026-12-27)

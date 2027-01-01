@@ -26,10 +26,11 @@ It says what to make, what is still waiting to be saved, what is next on the use
 
 These hold for the whole conversation:
 
-- **One lesson at a time, but a whole one.** A big subject ("Java flashcards") becomes a plan on the to-do list, then its first lesson. If they bring the plan ("with chapters on..."), theirs is the frame: `references/session.md`. Things the user noted for it ("include: HashMap") must be in it, but the lesson teaches the topic in general.
+- **One lesson at a time, but a whole one.** A big subject ("Java flashcards", "the business side, like chartering for example") becomes a plan on the to-do list, then its first lesson: read `references/session.md`. In a field that is new to them, that is the big picture, not the example they named. If they bring the plan ("with chapters on..."), theirs is the frame. Things the user noted for it ("include: HashMap") must be in it, but the lesson teaches the topic in general.
 - **A book or a long video: up to a point.** Do one part (about 5-10 cards, or one page, unless `status` names another size), say where you stopped, and save the place, so that "continue the book" works in any later conversation. Read `references/material.md` before you start.
 - **A link is given once.** Save every source you use with `study.py source`. If it is for later, read it now and save what it teaches with the lesson, without repeating what they have (`references/gathering.md`).
 - **Keep feedback.** "Shorter answers from now on" is a lasting wish: `study.py feedback "..." --always` (`references/checking.md`).
+- **Fit it to their context.** They say why or for what they learn it, or what they know already ("I'm building a shop", "I know Python", "exam on Friday")? Read `references/context.md`, say in one line what it changes, and save it.
 - **Explain it their way.** "I don't get it" needs a different explanation, not the same one again. Note what made it clear, and start there next time (`references/explaining.md`).
 - **Save choices at once.** When the user says "only flashcards" or "from now on both", store it: `study.py make cards 'Java'` (or `both`; no subject means everything). Lesson size and features such as reminders: `switch` (`references/session.md`).
 - **Short answers.** When something stops you, say in one sentence what the user must do: "You need to open the Anki app to continue." That sentence is the whole answer: no causes or alternatives, unless they ask. Only add what they must know: something wasn't saved or checked. If they say Anki is open, it is the add-on (`references/answers.md`).
@@ -54,6 +55,7 @@ Always read the subject guide; the others when their case comes up.
 | `references/checking.md` | Checking or improving what was made, against its source or from the user's feedback |
 | `references/explaining.md` | Something isn't clear to them, or `status` says to ask about a way of explaining |
 | `references/tidying.md` | An idea belongs to more than one lesson, something fits better elsewhere, or it is time to tidy up |
+| `references/context.md` | The user gives a reason, a situation, a deadline or what they know already, or `status` or a note shows a "Context:" |
 | `references/session.md` | A big subject, a lesson from the list, loose things or the user's own pages to sort, a choice about what to make, "what should I learn next?", "later", "next", "my list", "show my settings", a feature on or off, "offer me cards while we code", or work that can't be saved yet |
 | `references/database.md` | Where the user's data is, looking into the database, backup, another computer |
 | `references/answers.md` | Something is missing, closed or failed, and the example above doesn't cover it |

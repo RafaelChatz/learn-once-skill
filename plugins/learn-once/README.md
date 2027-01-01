@@ -32,6 +32,7 @@ Use your own words. These are examples:
 - **Lessons know each other.** A new lesson links to what you already have instead of explaining it again. "Tidy up my lessons" looks for overlaps.
 - **Languages follow a course** based on a free textbook and an official syllabus. Reading, listening and talking stay up to you.
 - **It learns how to explain things to you.** Say "I don't get it" for a different explanation. Claude remembers what helped. To see or change that, ask "What do you know about how I learn?"
+- **Say what it's for, if you like:** "Teach me SQL indexes, I'm building an online shop", "I know Python already", "I only want to follow the news". Claude tells you what that changes and remembers it, for one lesson or a whole subject. Tell it when that is over.
 
 ## Your list
 

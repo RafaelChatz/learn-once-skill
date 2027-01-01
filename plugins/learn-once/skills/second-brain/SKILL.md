@@ -1,6 +1,6 @@
 ---
 name: second-brain
-description: Write and keep study tutorials in the user's second brain, in Obsidian or Anytype. Short, checked explanations. Use whenever the user wants to learn a topic, wants a tutorial, explanation or notes to keep, wants an article, PDF, book, YouTube video, Instagram post, code or conversation turned into notes, or mentions Obsidian, Anytype, a vault or a second brain for learning, even if they only say "write this down so I can study it". Also use to update, link or find such pages, to connect either app, to re-explain what they don't get or forget, to note what made something click, to check a page against its source, to go on ("next lesson", "do the Git lesson", "continue the book"), or for their to-do list ("add this to my list", "combine my list"). Use it as well when the user asks for flashcards on a topic, lesson, chapter or video, because with the flashcards skill installed they get a tutorial and cards together. Not for repairing cards, word lists, Anki settings, or software project documentation.
+description: Write and keep study tutorials in the user's second brain, in Obsidian or Anytype. Short, checked explanations. Use whenever the user wants to learn a topic ("teach me X", even "just enough to follow the news"), wants a tutorial, explanation or notes to keep, wants an article, PDF, book, YouTube video, Instagram post, code or conversation turned into notes, or mentions Obsidian, Anytype, a vault or a second brain for learning, even if they only say "write this down so I can study it". Also use to update, link or find such pages, to connect either app, to re-explain what they don't get or forget, to note what made something click, to check a page against its source, to go on ("next lesson", "do the Git lesson", "continue the book"), or for their to-do list ("add this to my list", "combine my list"). Also when the user asks for flashcards on a topic, lesson, chapter or video, because with the flashcards skill they get both. Not for repairing cards, word lists, Anki settings, or software project documentation.
 compatibility: Needs Python 3 and either an Obsidian vault or the Anytype desktop app, on the same computer. Optional - poppler-utils for PDFs, whisper-ctranslate2 and ffmpeg for saved videos.
 ---
 
@@ -28,10 +28,11 @@ It says what to make, what is still waiting to be saved, what is next on the use
 
 These hold for the whole conversation:
 
-- **One lesson at a time, but a whole one.** A big subject ("teach me Java") becomes a plan on the to-do list, then its first lesson. If they bring the plan ("with chapters on..."), theirs is the frame: `references/session.md`. Things the user noted for it ("include: HashMap") must be in it, but the lesson teaches the topic in general.
+- **One lesson at a time, but a whole one.** A big subject ("teach me Java", "the business side, like chartering for example") becomes a plan on the to-do list, then its first lesson: read `references/session.md`. In a field that is new to them, that is the big picture, not the example they named. If they bring the plan ("with chapters on..."), theirs is the frame. Things the user noted for it ("include: HashMap") must be in it, but the lesson teaches the topic in general.
 - **A book or a long video: up to a point.** Do one part (about 5-10 cards, or one page, unless `status` names another size), say where you stopped, and save the place, so that "continue the book" works in any later conversation. Read `references/material.md` before you start.
 - **A link is given once.** Save every source you use with `study.py source`. If it is for later, read it now and save what it teaches with the lesson, without repeating what they have (`references/gathering.md`).
 - **Keep feedback.** "Shorter answers from now on" is a lasting wish: `study.py feedback "..." --always` (`references/checking.md`).
+- **Fit it to their context.** They say why or for what they learn it, or what they know already ("I'm building a shop", "I know Python", "exam on Friday")? Read `references/context.md`, say in one line what it changes, and save it.
 - **Explain it their way.** "I don't get it" needs a different explanation, not the same one again. Note what made it clear, and start there next time (`references/explaining.md`).
 - **Save choices at once.** When the user says "only a tutorial" or "from now on both", store it with `study.py make tutorial 'Java'` (or `cards`, `both`; no subject means everything), so they never have to repeat it. Lesson size and features such as reminders: `switch` (`references/session.md`).
 - **Short answers.** When something stops you, say in one sentence what the user must do: "You need to open the Anytype app to continue." That sentence is the whole answer. Leave out causes, alternatives and what you will do afterwards, unless they ask. Only add what they must know: something wasn't saved, or a fact couldn't be checked.
@@ -57,6 +58,8 @@ The tutorial is there to understand the topic, the cards to remember it. "Someth
 - **Show both in one message and ask once**, in this form:
 
   ```markdown
+  **Fitted to you:** <what their context changed; leave the line out if they gave none>
+
   **Tutorial: <title>** (new, in `<subject>`)
   <what it covers, in two or three lines>
   To read it first: <path to the draft>
@@ -66,6 +69,7 @@ The tutorial is there to understand the topic, the cards to remember it. "Someth
   2. ...
 
   Not sure about: <facts you doubt; leave the line out if none>
+  Which <company, exam or course> is it? Optional: I'd look up what it does. <only if the lessons depend on it and they didn't name it>
 
   Save both?
   ```
@@ -92,6 +96,7 @@ If an app isn't ready, write and show both parts anyway, and save what can be sa
 | `references/checking.md` | Checking or improving what was made, against its source or from the user's feedback |
 | `references/explaining.md` | Something isn't clear to them, or `status` says to ask about a way of explaining |
 | `references/tidying.md` | An idea belongs to more than one lesson, something fits better elsewhere, or it is time to tidy up |
+| `references/context.md` | The user gives a reason, a situation, a deadline or what they know already, or `status` or a note shows a "Context:" |
 | `references/session.md` | A big subject, a lesson from the list, loose things or the user's own pages to sort, a choice about what to make, "what should I learn next?", "later", "next", "my list", "show my settings", a feature on or off, "offer me cards while we code", or work that can't be saved yet |
 | `references/database.md` | Where the user's data is, looking into the database, backup, another computer |
 | `references/answers.md` | Something is missing, closed or failed, and the example above doesn't cover it |

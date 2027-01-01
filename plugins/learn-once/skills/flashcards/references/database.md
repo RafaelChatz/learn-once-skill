@@ -16,7 +16,7 @@ A lesson is a row in `todo`, also after it is finished. Everything else points t
 
 | Table | One row is | Columns |
 |---|---|---|
-| `todo` | A lesson | `id`, `title`, `subject` (Anki deck), `topic` (Anki tag), `note` ("include: ..."), `make` (cards, tutorial, both; empty: the saved choice counts), `draft` (file), `state` (open, done, dropped), `place` (order in the list), `added`, `finished`, `checked` (compared with its source), `tidied` (compared with other lessons), `saved` (cards or tutorial: this half is made, the other is still to do) |
+| `todo` | A lesson | `id`, `title`, `subject` (Anki deck), `topic` (Anki tag), `note` ("include: ..."), `make` (cards, tutorial, both; empty: the saved choice counts), `draft` (files not saved yet, one on each line: `.json` is cards, anything else the tutorial), `state` (open, done, dropped), `place` (order in the list), `added`, `finished`, `checked` (compared with its source), `tidied` (compared with other lessons), `saved` (cards or tutorial: this half is made, the other is still to do) |
 | `source` | A book, video, page or folder | `id`, `name`, `place` (link or file), `subject`, `next` (where to continue), `finished`, `changed` |
 | `used` | A lesson uses a source | `lesson` → `todo.id`, `source` → `source.id`, `part` (pages, minutes) |
 | `material` | The text of a source, or of one part of it | `id`, `source` → `source.id`, `part`, `text` (with `![](file)` for each picture), `key` (to recognize the same text again), `added` |

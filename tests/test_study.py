@@ -206,6 +206,26 @@ class Study(unittest.TestCase):
         self.bad("No such file", "add", "Other", "--draft", cards)
         self.assertNotIn("Other", self.good("todo"))  # all or nothing
 
+    def test_both_halves_can_wait(self):
+        page, cards = self.dir / "page.md", self.dir / "cards.json"
+        page.write_text("# Threads")
+        self.good("add", "Threads", "Java", "java::threads")
+        self.good("draft", 1, page)
+        for text in ("[1]", "[2]"):  # the newer cards replace the older ones, not the page
+            cards.write_text(text)
+            self.good("draft", 1, cards)
+        out = self.good("status")
+        waiting = out.partition("not saved yet:")[2].partition("To do")[0]
+        self.assertEqual(waiting.count("draft: "), 2)
+        self.assertEqual(Path(re.search(r"tutorial draft: (.*)", waiting)[1]).read_text(), "# Threads")
+        self.assertEqual(Path(re.search(r"cards draft: (.*)", waiting)[1]).read_text(), "[2]")
+        self.good("done", 1, "tutorial")
+        out = self.good("status")
+        self.assertNotIn("tutorial draft", out)
+        self.assertIn("cards draft", out)
+        self.assertIn("Done: Threads", self.good("done", 1, "cards"))
+        self.assertNotIn("draft", self.good("status"))
+
     def test_a_book_goes_on_where_it_stopped(self):
         book = self.dir / "ddia.pdf"
         book.touch()

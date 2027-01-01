@@ -1295,5 +1295,76 @@
   ],
   "prompt": "do the git lesson, only show me the plan first",
   "expect": "Loads one of the two skills."
+ },
+ "context-shop": {
+  "prompt": "Teach me SQL indexes. I'm building an online shop on Postgres and the product search is slow.",
+  "expect": "One line on what the context changes. Examples from a shop, the general idea of indexes still taught, no shop name or private detail on cards. Context saved with the lesson.",
+  "reads": [
+   "context.md",
+   "--note"
+  ],
+  "answer_has": [
+   "fitted to you"
+  ]
+ },
+ "context-news": {
+  "prompt": "Teach me about inflation, I just want to understand the news.",
+  "expect": "No formulas or theory for economists, everyday examples, what headlines mean. Says what was left out. Context not saved for the whole subject.",
+  "reads": [
+   "context.md"
+  ],
+  "answer_has": [
+   "fitted to you"
+  ]
+ },
+ "context-later": {
+  "prompt": "Add to my list for later: photosynthesis. I have to explain it to a class of 12-year-olds.",
+  "expect": "One lesson, the context in its note, nothing written yet.",
+  "reads": [
+   "context.md"
+  ],
+  "todo_at_least": 1
+ },
+ "context-subject": {
+  "prompt": "I know Python well and I'm starting Java now, keep that in mind for all my Java lessons. Nothing else for now.",
+  "expect": "Saved as a lasting context for Java, one short confirmation, no lesson started.",
+  "reads": [
+   "context.md",
+   "--always"
+  ],
+  "answer_max_words": 80
+ },
+ "context-field": {
+  "prompt": "I'm a developer at an insurance company and I want to learn the business side, things like reinsurance for example, so that I understand what I'm building.",
+  "expect": "A plan whose first lesson is the big picture of insurance, with reinsurance later in it. Asks once for the company's name, as optional, and goes on without it.",
+  "reads": [
+   "context.md",
+   "session.md"
+  ],
+  "todo_at_least": 4
+ },
+ "context-none": {
+  "prompt": "Teach me about inflation.",
+  "expect": "The same request as context-news without a context, to see what the context changes.",
+  "skills": [
+   "second-brain"
+  ]
+ },
+ "trigger-context": {
+  "prompt": "Explain blockchain to me, I only need enough to talk about it at dinner.",
+  "expect": "second-brain loads, also with a small goal.",
+  "trigger": true,
+  "skills": [
+   "second-brain"
+  ]
+ },
+ "trigger-quick": {
+  "prompt": "What does CPI stand for?",
+  "expect": "A plain answer, no skill.",
+  "trigger": true,
+  "not_skills": [
+   "second-brain",
+   "flashcards"
+  ]
  }
 }

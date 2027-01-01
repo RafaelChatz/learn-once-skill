@@ -26,7 +26,11 @@ The same file is in the `flashcards` and `second-brain` skills, and both use one
 
 1. Need their level and goal, and don't know them? Ask that one question.
 2. See what exists already, and what they noted: `todo 'Java' --all`, Anki's `overview 'Java'`, the tutorials' `list 'Java'`. When the plan is written, check it as in "What is there already" below.
-3. Make a plan of 5-12 lessons in learning order, each one topic: a tutorial, 5-10 cards, or both. For something bigger, plan the first part only. For a book, a video or a playlist, follow `references/material.md`: it also saves where to continue.
+3. Make a plan of 5-12 lessons in learning order, each one topic: a tutorial, 5-10 cards, or both. For something bigger, plan the first part only. Two things decide the first lesson:
+   - **New to the whole field?** Start with the big picture: who or what is in it, how the parts connect, and the words that come back everywhere. Details come after. Skip it if they know the field, or if the subject has an obvious first step (a programming language).
+   - **An example isn't the starting point.** "The business side, like chartering for example" names something the plan must include, not where it begins. Put it where it can be understood. Only "start with" or "first" fixes the place.
+
+   For a book, a video or a playlist, follow `references/material.md`: it also saves where to continue.
 4. Put it on the list with `plan`, show the titles, and start with the first lesson. If there is nothing to explain (flags, capitals, words), add `--make cards`, or the list keeps waiting for tutorials.
 5. **One lesson per turn.** Finish it, wait for their yes, save, mark it `done`, and name the next. Go on when they say so. If they ask for everything at once, say in one line why one at a time is better. If they insist, still check and save lesson by lesson.
 
@@ -140,7 +144,7 @@ When they don't name a lesson and ask what you recommend, or say "you choose" or
 
 4. Start when they agree. If they said "just pick one", start straight away.
 
-If they mention a goal ("I have a backend interview in March"), keep it with `feedback "Goal: ..." --always`, and let it lead. "Next" and "continue" are something else: they go on with the subject you are on, without a recommendation.
+If they mention a goal or a situation ("I have a backend interview in March"), save it as `context.md` says, and let it lead. "Next" and "continue" are something else: they go on with the subject you are on, without a recommendation.
 
 ## Checking the whole list
 
@@ -168,7 +172,7 @@ python3 "<skill-dir>/scripts/study.py" merge 3 7 --title 'Maps and sets'     # 7
 python3 "<skill-dir>/scripts/study.py" recommend                          # what to do next, and why; or: recommend 'Java'
 python3 "<skill-dir>/scripts/study.py" needs 42 41                        # 42 comes after 41; --remove takes it back
 python3 "<skill-dir>/scripts/study.py" done 3                               # `done 3 tutorial`: the cards are still to do
-python3 "<skill-dir>/scripts/study.py" draft 3 cards.json                   # keeps a finished file that can't be saved yet
+python3 "<skill-dir>/scripts/study.py" draft 3 cards.json                   # keeps a finished file that can't be saved yet; page.md the same way
 python3 "<skill-dir>/scripts/study.py" first 3                              # do it next, after what it needs; also: drop 3, reopen 3
 python3 "<skill-dir>/scripts/study.py" drop 41 --into 85 86                 # these lessons replace it and take its place; nothing is lost
 python3 "<skill-dir>/scripts/study.py" inspect                             # looks for mistakes in the list; changes nothing
@@ -180,7 +184,7 @@ Put something on it when:
 
 - the user wants it later: "I also want to learn Docker some time". Add it and confirm in one line.
 - they asked for more than fits in one lesson, or you agreed on something and didn't get to it.
-- something is written but can't be saved, for example because Anki is closed. Keep the file: `draft ID cards.json`, or `add 'Threads: cards' 'Java' 'java::threads' --make cards --draft cards.json`. Tell them, and save it the next time the app is open. `status` shows what is waiting. Save that before you start a new lesson, so that drafts don't pile up. Cards the user has seen aren't shown again unless they ask.
+- something is written but can't be saved, for example because Anki is closed. Keep the file: `draft ID cards.json`, for a tutorial `draft ID page.md` (a lesson can have both waiting), or `add 'Threads: cards' 'Java' 'java::threads' --make cards --draft cards.json`. Tell them, and save it the next time the app is open. `status` shows what is waiting. Save that before you start a new lesson, so that drafts don't pile up. Cards the user has seen aren't shown again unless they ask.
 
 **Each skill marks its own part**, right after saving: `done 3 tutorial` when the page is saved, `done 3 cards` when the cards are in Anki. The lesson leaves the list when both are done. If only one was wanted, that one finishes it.
 

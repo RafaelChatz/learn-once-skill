@@ -290,7 +290,7 @@ def line(db, r):
             text += f"  {len(new)} new points to add"
     if origin := [u["name"] + (f" ({u['part']})" if u["part"] else "") for u in sources_of(db, r["id"])]:
         text += f"\n     from: {' + '.join(origin)}"
-    return text + (f"\n     {r['note']}" if r["note"] else "") + (f"\n     draft: {r['draft']}" if r["draft"] and r["state"] == "open" else "")
+    return text + (f"\n     {r['note']}" if r["note"] else "") + "".join(f"\n     {part} draft: {path}" for part, path in drafts(r).items() if r["state"] == "open")
 
 
 def add(db, title, subject="", topic="", note="", make=None, first=False):
@@ -314,8 +314,18 @@ def add(db, title, subject="", topic="", note="", make=None, first=False):
     return id
 
 
+def drafts(r):
+    """{cards or tutorial: its file}. The column has a line for each; a .json file holds cards."""
+    return {"cards" if path.endswith(".json") else "tutorial": path for path in r["draft"].splitlines()}
+
+
+def set_drafts(db, id, files):
+    db.execute("UPDATE todo SET draft = ? WHERE id = ?", ("\n".join(files.values()), id))
+
+
 def keep_draft(db, id, path):
-    find(db, id)
+    """A new draft takes the place of an older one of the same half, never of the other half."""
+    row = find(db, id)
     source = Path(path).expanduser()
     if not source.is_file():
         raise Problem(f"No such file: {path}")
@@ -323,7 +333,7 @@ def keep_draft(db, id, path):
     folder.mkdir(exist_ok=True)
     target = folder / f"{id}-{datetime.datetime.now():%Y%m%d-%H%M%S-%f}{source.suffix}"
     shutil.copyfile(source, target)
-    db.execute("UPDATE todo SET draft = ? WHERE id = ?", (str(target), id))
+    set_drafts(db, id, drafts(row) | drafts({"draft": str(target)}))
     print(f"Draft kept with #{id}: {target}")
 
 
@@ -629,6 +639,7 @@ def finish(db, id, part):
     left = other_half(row["saved"]) if row["saved"] else row["make"] or chosen(db, row["subject"], row["topic"])[0]
     if part and left == "both":
         db.execute("UPDATE todo SET make = 'both', saved = ? WHERE id = ?", (part, id))
+        set_drafts(db, id, {p: path for p, path in drafts(row).items() if p != part})
         print(f"Still to do for #{id} {row['title']}: {other_half(part)}")
         return
     if part and part != left:

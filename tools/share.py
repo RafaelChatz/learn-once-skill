@@ -11,6 +11,7 @@ SKILLS = Path(__file__).resolve().parents[1] / "plugins/learn-once/skills"
 SHARED = [
     "references/answers.md",
     "references/checking.md",
+    "references/context.md",
     "references/database.md",
     "references/explaining.md",
     "references/gathering.md",
