@@ -8,6 +8,7 @@
 - A fixed bug gives 3-6 cards instead of 1-3, with what you had to know to avoid it.
 - Say why or for what you learn something, and the lesson fits it: what is in it, the examples, the depth. Claude says what it changed and remembers it until you say it's over.
 - New to a whole field? The first lesson is the big picture. Something you name as an example gets a place in the plan, but isn't automatically the start.
+- When you start a subject or ask for a single topic, Claude reads your whole list for related lessons under other subjects (Docker when you start Linux), links them, puts them in order and tells you. Before, it mostly found lessons with the same words.
 - If a lesson depends on your company, exam or course, Claude may ask for its name, which is optional, and looks it up instead of asking you to explain it. The name of an employer, client or school stays off your cards and list.
 - When a tutorial and its cards both have to wait until they can be saved, both are remembered. Before, the second replaced the first on your list.
 - For contributors: `tests/trials/compare.py` makes the same cards with and without the skill, or with an older version, and shuffles them for judging.

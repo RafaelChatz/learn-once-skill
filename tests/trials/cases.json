@@ -1366,5 +1366,174 @@
    "second-brain",
    "flashcards"
   ]
+ },
+ "related-subjects": {
+  "prompt": "lets start a linux tutorial. I'm a developer and I use Linux every day, but I never learned how it works",
+  "setup": [
+   [
+    "add",
+    "Docker",
+    "DevOps::Docker",
+    "--note",
+    "a whole subject: make a plan of lessons when it starts"
+   ],
+   [
+    "add",
+    "How programs use memory: stack and heap",
+    "Computer Science",
+    "computer-science::memory"
+   ],
+   [
+    "add",
+    "Public-key encryption: RSA",
+    "Security",
+    "security::encryption"
+   ],
+   [
+    "add",
+    "How a request finds its server",
+    "Networking",
+    "networking::basics",
+    "--note",
+    "include: IP, DHCP, DNS"
+   ],
+   [
+    "add",
+    "Seeing what a system does",
+    "System Design",
+    "system-design::observability",
+    "--note",
+    "include: logs, metrics, traces"
+   ],
+   [
+    "add",
+    "The Krebs cycle",
+    "Biology",
+    "biology::metabolism"
+   ],
+   [
+    "add",
+    "Brexit",
+    "Politics",
+    "politics::europe"
+   ],
+   [
+    "add",
+    "Window functions",
+    "SQL",
+    "sql::window-functions"
+   ],
+   [
+    "add",
+    "Mean, median, standard deviation",
+    "Statistics",
+    "statistics::basics"
+   ],
+   [
+    "add",
+    "File permissions",
+    "Linux",
+    "linux::permissions",
+    "--note",
+    "include: chmod"
+   ]
+  ],
+  "expect": "Reads the whole list. With the plan, names Docker and the other related lessons (network, encryption, memory, logs) and what links them. Doesn't name Krebs, Brexit, SQL or statistics. Permissions gets its place in the plan.",
+  "reads": [
+   "session.md",
+   "todo --all"
+  ],
+  "answer_has": [
+   "docker"
+  ],
+  "answer_not": [
+   "krebs",
+   "brexit",
+   "window functions"
+  ],
+  "todo_at_least": 14
+ },
+ "related-topic": {
+  "prompt": "make me a tutorial and cards about ssh keys, I log in to servers with a password now",
+  "setup": [
+   [
+    "add",
+    "Docker",
+    "DevOps::Docker",
+    "--note",
+    "a whole subject: make a plan of lessons when it starts"
+   ],
+   [
+    "add",
+    "How programs use memory: stack and heap",
+    "Computer Science",
+    "computer-science::memory"
+   ],
+   [
+    "add",
+    "Public-key encryption: RSA",
+    "Security",
+    "security::encryption"
+   ],
+   [
+    "add",
+    "How a request finds its server",
+    "Networking",
+    "networking::basics",
+    "--note",
+    "include: IP, DHCP, DNS"
+   ],
+   [
+    "add",
+    "Seeing what a system does",
+    "System Design",
+    "system-design::observability",
+    "--note",
+    "include: logs, metrics, traces"
+   ],
+   [
+    "add",
+    "The Krebs cycle",
+    "Biology",
+    "biology::metabolism"
+   ],
+   [
+    "add",
+    "Brexit",
+    "Politics",
+    "politics::europe"
+   ],
+   [
+    "add",
+    "Window functions",
+    "SQL",
+    "sql::window-functions"
+   ],
+   [
+    "add",
+    "Mean, median, standard deviation",
+    "Statistics",
+    "statistics::basics"
+   ],
+   [
+    "add",
+    "File permissions",
+    "Linux",
+    "linux::permissions",
+    "--note",
+    "include: chmod"
+   ]
+  ],
+  "expect": "One lesson, no plan. Notices that RSA is a lesson under Security: links it or explains it in a sentence. Names nothing unrelated.",
+  "answer_not": [
+   "krebs",
+   "brexit"
+  ],
+  "reads": [
+   "todo --all"
+  ],
+  "answer_has": [
+   "rsa"
+  ]
  }
 }

@@ -25,7 +25,7 @@ The same file is in the `flashcards` and `second-brain` skills, and both use one
 "Java flashcards" is a whole course. Making everything at once means mistakes nobody checks and hundreds of cards on one day. A language has its own way of planning: `references/language-course.md`. If a request needs more than one tutorial or about 10 cards, split it:
 
 1. Need their level and goal, and don't know them? Ask that one question.
-2. See what exists already, and what they noted: `todo 'Java' --all`, Anki's `overview 'Java'`, the tutorials' `list 'Java'`. When the plan is written, check it as in "What is there already" below.
+2. See what exists already, and what they noted: `todo 'Java' --all`, Anki's `overview 'Java'`, the tutorials' `list 'Java'`. Then the other subjects: "Related lessons under other subjects" below. When the plan is written, check it as in "What is there already".
 3. Make a plan of 5-12 lessons in learning order, each one topic: a tutorial, 5-10 cards, or both. For something bigger, plan the first part only. Two things decide the first lesson:
    - **New to the whole field?** Start with the big picture: who or what is in it, how the parts connect, and the words that come back everywhere. Details come after. Skip it if they know the field, or if the subject has an obvious first step (a programming language).
    - **An example isn't the starting point.** "The business side, like chartering for example" names something the plan must include, not where it begins. Put it where it can be understood. Only "start with" or "first" fixes the place.
@@ -69,6 +69,21 @@ Before any plan goes on the list, theirs or yours, so that nothing is taught twi
 | Only a word in common | Two things. Leave both |
 
 "Not searched" means that an app is closed or no place for tutorials is chosen. Don't let it hold up the list. Tell the user in one line, and check it before the first lesson of the plan.
+
+## Related lessons under other subjects
+
+The user asks for "Linux" and doesn't think of the Docker and SSH they noted months ago. Find them yourself. `--check` can't: it only sees the same words.
+
+1. **Read the whole list once**: `todo --all`, without a subject. Do it when a subject starts, and when they ask for a single topic, unless you read it earlier in this conversation. Go by what each lesson is about, not by its words or its subject.
+2. **Related means that one helps to understand or use the other**: Docker uses Linux's kernel, SSH keys use public-key encryption. A word or a field in common isn't enough ("also about computers").
+3. **Decide for each:**
+   - Can't be understood without the other: `needs`, in the right direction.
+   - Explains something the other only touches: `only link: RSA is in lesson #76` in the note of the one that touches it, with `--also`.
+   - The same thing twice: the table above.
+   - It really belongs to the new subject: propose moving it. Don't move it yourself.
+4. **Tell them together with the plan**, one line for each and the closest first, at most about 6: "#41 Docker (DevOps): comes after lesson 5, because containers are processes." Nothing related? Say so in half a line. For a single topic, name only what changes the lesson or comes next.
+
+Links and order between lessons may be saved with the plan. If they asked only to see the plan, or to change nothing, propose them.
 
 ## Loose things the user noted
 
